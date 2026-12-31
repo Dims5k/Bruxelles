@@ -8,6 +8,7 @@ Jouer : https://dims5k.github.io/Bruxelles/
 
 - Téléphone : glisser le pouce à gauche pour tourner, Gaz et Frein à droite.
 - Ordinateur : flèches ou ZQSD, V pour changer de vue.
+- Bouton « Heure » : fin de journée, plein jour ou nuit.
 
 ## Ce qui est vrai, ce qui est imaginé
 
