@@ -22,7 +22,7 @@ Les voitures suivent les sens uniques et évitent les rues piétonnes (OpenStree
 
 ## Monuments faits à la main
 
-`monuments.js` (modèles) et `sites.js` (emplacement, orientation, bâtiments remplacés, emprises). Faits : Atomium, arcades du Cinquantenaire, Palais de justice, Basilique, Porte de Hal, Colonne du Congrès, Cathédrale. Pour en ajouter un : relever l'emprise avec `outils/verif.html#bat,x,n,rayon`, ajouter une ligne dans `SITES` et une fonction dans `MONUMENTS`.
+`monuments.js` (modèles) et `sites.js` (emplacement, orientation, bâtiments remplacés, emprises). Faits : Atomium, arcades du Cinquantenaire, Palais de justice, Basilique, Porte de Hal, Colonne du Congrès, Cathédrale, Hôtel de Ville, Maison du Roi (tour et lucarnes autour de la photo de façade), Bourse, Palais royal (façade sur la place), église du Sablon, Galerie de la Reine (on y passe). Dans le centre, `outils/construire.py` retire les volumes UrbIS remplacés (liste de numéros). Pour en ajouter un : relever l'emprise avec `outils/verif.html#bat,x,n,rayon`, ajouter une ligne dans `SITES` et une fonction dans `MONUMENTS`.
 
 ## Ce qui est vrai, ce qui est imaginé
 
