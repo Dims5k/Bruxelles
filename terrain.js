@@ -2,6 +2,8 @@
 const RX0 = -9600, RN0 = -12800, RP = 32, RW = 680, RH = 720, TZ = 14;
 const borne = (v, a, b) => Math.min(b, Math.max(a, v)), ecart = a => Math.atan2(Math.sin(a), Math.cos(a));
 /* WGS84 → Lambert belge 1972 */
+/* l'Atomium : centre mesuré sur OpenStreetMap ; construit à la main dans modeles.js */
+const ATOMIUM = [84.2, 6064.9], presAtomium = (x, n, r) => Math.hypot(x - ATOMIUM[0], n - ATOMIUM[1]) < r;
 const lambert = (() => {
   const s = Math.PI / 648000, r = v => v * Math.PI / 180, rx = .3366 * s, ry = -.457 * s, rz = 1.8422 * s, m = 1 - 1.2747e-6, A = 6378388, f = 1 / 297, e2 = f * (2 - f), e = Math.sqrt(e2), W = 6378137, g = 1 / 298.257223563, w2 = g * (2 - g);
   const p1 = r(49.8333339), p2 = r(51.16666723333333), l0 = r(4.367486666666666), M = q => Math.cos(q) / Math.sqrt(1 - e2 * Math.sin(q) ** 2), T = q => Math.tan(Math.PI / 4 - q / 2) / Math.pow((1 - e * Math.sin(q)) / (1 + e * Math.sin(q)), e / 2), n = (Math.log(M(p1)) - Math.log(M(p2))) / (Math.log(T(p1)) - Math.log(T(p2))), F = M(p1) / (n * Math.pow(T(p1), n));
