@@ -1,6 +1,6 @@
 # Bruxelles à moto
 
-Un jeu 3D dans le navigateur : livrer des frites à moto dans le vrai centre de Bruxelles (2 km sur 1 km, de la place Anneessens au Parc de Bruxelles).
+Un jeu 3D dans le navigateur : livrer des frites à moto dans Bruxelles. Le centre (2 km sur 1 km) vient des fichiers 3D UrbIS ; tout le reste de la Région, et Halle, se construit pendant qu'on roule.
 
 Jouer : https://dims5k.github.io/Bruxelles/
 
@@ -21,7 +21,11 @@ Jouer : https://dims5k.github.io/Bruxelles/
 - `data/` : la ville, découpée en carrés de 128 m, chargés du plus proche au plus lointain
 - `outils/construire.py` : fabrique `data/` à partir des fichiers UrbIS (bâtiments 3D en SHP, couches StreetSurfaces, Blocks, StreetAxes et ContourLines)
 
-Pour agrandir la zone : télécharger d'autres carrés UrbIS et relancer `construire.py`.
+- `terrain.js` : projection belge et relief ; `monde.js` : l'atelier, qui construit un carré de ville à partir des tuiles OpenStreetMap ; `quartiers.js` : charge les carrés devant la moto et retire ceux de derrière
+- `outils/verif.html#lat,lon` : contrôle du plan produit par l'atelier avec les vraies tuiles, sans 3D
+- `outils/reseau.py` : lignes, arrêts et rails STIB ; `outils/grandplace.py` : façades photographiées de la Grand-Place (voir `CREDITS.md`)
+
+Hors du centre : emprise des bâtiments, rues, eau, parcs et commerces viennent d'OpenStreetMap (© contributeurs OpenStreetMap, ODbL, via OpenFreeMap / OpenMapTiles). Les hauteurs manquantes sont estimées, les façades sont imaginées, les tunnels et les ponts superposés sont remis à plat.
 
 ## Sources des matières et des corps
 
