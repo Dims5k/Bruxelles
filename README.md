@@ -34,3 +34,7 @@ Pour agrandir la zone : télécharger d'autres carrés UrbIS et relancer `constr
 - Lignes, tracés et arrêts : données ouvertes STIB-MIVB (extrait dans `outils/donnees/stib.json`, repris du dépôt Huntsama/brussels-live, licence MIT). Rails des trams 92 et 93 posés sur la plateforme de tram d'UrbIS.
 - Largeur des rues : UrbIS. Sens de circulation, feux et passages piétons : estimés.
 - `trafic.js` : voitures, motos, vélos, bus et trams.
+
+## Véhicules
+
+Voitures, bus et tram : modèles 3D de Michael van Bonn, [3dcity.live](https://3dcity.live), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modifiés : couleurs, plaques, roues séparées, versions allégées (`outils/vehicules.py`).

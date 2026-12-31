@@ -199,11 +199,11 @@ def passant(femme,n=2600):
     Vs=[];Ts=[];Ws=[];Ms=[];k=0
     for i,(mk,li,ep,mat,col) in enumerate(L): V,Q,uv,w=piece(C,mk,li,ep,0,(hy-.2,C.J['neck01'][1]-.02) if i==0 else None,{0:[lambda V:V[:,1]<hy+.1],1:[lambda V:(V[:,1]<.5)&(V[:,0]>0),lambda V:(V[:,1]<.5)&(V[:,0]<0)],2:[lambda V:V[:,0]>0,lambda V:V[:,0]<0]}.get(i,()));w=jupe(V,w,hy) if i==0 else w;Vs.append(V);Ts.append(tri(Q)+k);Ws.append(w);Ms.append(np.full(len(V),i));k+=len(V)
     V,T,w,m=reduire(np.concatenate(Vs),np.concatenate(Ts),np.concatenate(Ws),np.concatenate(Ms),n);w/=w.sum(1,keepdims=True);im=[];rx=lambda t:axe([1,0,0],t);J=C.J
-    for f in range(NF):
+    for f in range(NF+1):
         p=f/NF*2*np.pi;R={'root':axe([0,1,0],-.09*np.sin(p)),'spine03':axe([0,1,0],.10*np.sin(p))@rx(.05),'neck01':rx(.03)}
         for s,sx,q in(('L',1,p),('R',-1,p+np.pi)):
-            a=-.40*np.sin(q);g=.10+.95*max(0,np.sin(q-.0+np.pi/2+.35))**1.5*(1 if np.cos(q)>-.35 else .4);c0=rot(J['lowerleg01.'+s]-J['upperleg01.'+s],np.array([sx*.04,-1,.02]));R['upperleg01.'+s]=rx(a-g*.18)@c0;R['lowerleg01.'+s]=rx(a-g*.18+g)@rot(J['foot.'+s]-J['lowerleg01.'+s],np.array([0,-1,0.]));R['foot.'+s]=rx(a*.5+g*.55-.05)@axe([0,1,0],sx*.1)
-            b=.34*np.sin(q);R['upperarm01.'+s]=rx(b)@rot(J['lowerarm01.'+s]-J['upperarm01.'+s],np.array([sx*.16,-1,-.04]));R['lowerarm01.'+s]=rx(b-.28-.15*max(0,-np.sin(q)))@rot(J['wrist.'+s]-J['lowerarm01.'+s],np.array([sx*.03,-1,.0]))
+            a=-.40*np.sin(q)*(f<NF)+(.03*sx)*(f==NF);g=(.05 if f==NF else 1)*(.10+.95*max(0,np.sin(q-.0+np.pi/2+.35))**1.5*(1 if np.cos(q)>-.35 else .4));c0=rot(J['lowerleg01.'+s]-J['upperleg01.'+s],np.array([sx*.04,-1,.02]));R['upperleg01.'+s]=rx(a-g*.18)@c0;R['lowerleg01.'+s]=rx(a-g*.18+g)@rot(J['foot.'+s]-J['lowerleg01.'+s],np.array([0,-1,0.]));R['foot.'+s]=rx(a*.5+g*.55-.05)@axe([0,1,0],sx*.1)
+            b=.34*np.sin(q)*(f<NF)+.04*(f==NF);R['upperarm01.'+s]=rx(b)@rot(J['lowerarm01.'+s]-J['upperarm01.'+s],np.array([sx*.16,-1,-.04]));R['lowerarm01.'+s]=rx(b-.28-.15*max(0,-np.sin(q))*(f<NF))@rot(J['wrist.'+s]-J['lowerarm01.'+s],np.array([sx*.03,-1,.0]))
             for d in range(2,6):
                 for u in(1,2): R[f'finger{d}-{u}.{s}']=('rel',axe(axe_doigt(C,s),.35))
         X=C.pose(R,[0,1,0],V,w);X[:,1]-=X[:,1].min();im.append((X,normales(X,T)))

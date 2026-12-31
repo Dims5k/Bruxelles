@@ -208,7 +208,7 @@ print('sol ok',sum(len(b.i)//3 for b in B.values()))
 cx=lambda r:np.mean(r[:,:2],0)
 rues=[ (a['STRNAMEFRE'],np.mean(r[0],0)) for a,r in surf if a['TYPE']=='S']
 SPE=[((818,692),'gothique',40),((1385,830),'gothique',45),((707,838),'pierre',35),((1580,150),'pierre',90),((1700,770),'pierre',70),((840,97),'annees60',30)]
-ORI=[0,0,0]; st2=[0,0]; PB=np.full((RY,RX),1e3,np.float32); COUV=np.zeros((RY,RX),np.uint64); RUE=[]; TOITS=[]; rng=random.Random(5)
+ORI=[0,0,0]; st2=[0,0]; PB=np.full((RY,RX),1e3,np.float32); COUV=np.zeros((RY,RX),np.uint64); RUE=[]; TOITS=[]; FAC=[]; rng=random.Random(5)
 st=[0,0,0]; nbs=0; BATI={}; TERR=[]; POTS=[]
 for s,L in faces.items():
     gs=[p[0] for t,p in L if t=='GROUNDSURFACE'] or [L[0][1][0]]; fp=max(gs,key=lambda r:abs(aire(r[:,:2]))); c=cx(fp); ar=sum(abs(aire(g[:,:2])) for g in gs)
@@ -306,6 +306,7 @@ for s,L in faces.items():
         bande(None,base-.0,lambda q:(q[0]/lar*gb,.01),rdc,lt); bande(base,zr,lambda q:(q[0]/lar*gb,(q[1]-base)/hg*.985+.008),rdc,lt)
         if ega>zr+1:
             et=max(1,round((ega-zr)/3.45)) if style!='gothique' else max(1,round((ega-zr)/7)); hh=(ega-zr)/et; bande(zr,ega,lambda q:(q[0]/lar*nb/2,(q[1]-zr)/hh/2),si*2,te)
+            if style in('brique','blanc','creme','briquejaune','pierre','guilde','annees60'): FAC.append([*[round(float(v),2) for v in(*(o0+d*u0),zr,math.atan2(n2[1],n2[0]),lar,hh)],nb,et,si,te[3],*te[:3],rdc,gb,round(hg,2)])
         else: bande(zr,ega,mat,plain,te)
         if ztop>ega+.05: bande(ega,None,mat,plain,te)
         # stores, balcons
@@ -582,5 +583,5 @@ pal={0:(40,44,58),1:(74,80,98),2:(214,218,226),3:(214,218,226),4:(236,214,160),5
 im=np.zeros((RY,RX,3),'u1')
 for k,c in pal.items(): im[cls==k]=c
 Image.fromarray(im[::-1]).resize((LX,LY),Image.LANCZOS).quantize(64).save(OUT+'/plan.png',optimize=True)
-json.dump(dict(morceaux=liste,arbres=arbres,lampes=lamp,autos=auto,axes=axes,terrasses=TERR,pots=POTS,lignes=lignes,arretes=arrets,rues=aretes,plaques=plaques),open(OUT+'/ville.json','w'),ensure_ascii=False,separators=(',',':'))
+json.dump(dict(morceaux=liste,arbres=arbres,lampes=lamp,autos=auto,axes=axes,terrasses=TERR,pots=POTS,lignes=lignes,arretes=arrets,rues=aretes,plaques=plaques,facades=FAC),open(OUT+'/ville.json','w'),ensure_ascii=False,separators=(',',':'))
 print('triangles',sum(len(b.i)//3 for b in B.values()),'sommets',sum(len(b.v) for b in B.values()),'Mo',tot/1e6,'plus gros',max(len(b.i)//3 for b in B.values()))
