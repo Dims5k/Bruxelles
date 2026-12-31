@@ -2,7 +2,7 @@
 
 Un jeu 3D dans le navigateur : livrer des frites en scooter dans le vrai centre de Bruxelles (2 km sur 1 km, de la place Anneessens au Parc de Bruxelles).
 
-Jouer : https://dims5k.github.io/bruxelles/
+Jouer : https://dims5k.github.io/Bruxelles/
 
 ## Commandes
 
