@@ -21,6 +21,16 @@ def alleger(P,tol):
         if e[k]>tol or b-a>30: k=k+a+1 if e[k]>tol else (a+b)//2; keep[k]=True; pile+=[(a,k),(k,b)]
     return P[keep]
 nom=lambda s:' '.join(w if len(w)<2 else w[0]+w[1:].lower() for w in re.split(r'[ ]',s))
+# place Royale : le tracé STIB coupe le terre-plein au hasard ; on le recale sur le couloir de tram d'UrbIS, chaque sens à droite de l'axe
+AX=np.array([[1323.,181.6],[1323.9,189.9],[1325.4,198.1],[1330.1,205.],[1335.6,211.3],[1341.1,217.5],[1346.7,223.8],[1352.4,229.8],[1359.8,233.4],[1367.9,235.7]])
+def royale(P):
+    A=doux(AX,1.,3.); T=np.gradient(A,axis=0); T/=np.hypot(*T.T)[:,None]; D=np.gradient(P,axis=0); D/=np.hypot(*D.T)[:,None]+1e-9; Q=P.copy(); w=np.zeros(len(P))
+    for i,p in enumerate(P):
+        d=np.hypot(*(A-p).T); k=int(d.argmin())
+        if d[k]>14 or k<2 or k>len(A)-3: continue
+        t=T[k]*(1 if T[k]@D[i]>0 else -1); Q[i]=A[k]+np.array([t[1],-t[0]])*1.5; w[i]=1
+    if not w.any(): return P
+    w=gaussian_filter(w,3.5)*np.clip(w+gaussian_filter(w,5)*0,0,1); k=np.nonzero(w)[0]; dec=np.zeros_like(P); dec[k]=(Q-P)[k]; dec=gaussian_filter(dec,(4,0)); return P+dec
 lignes=[]; serv={}; rails=[]; occ={}
 for p in D['patterns']:
     m=D['lines'][p['line']]['mode']
@@ -41,7 +51,7 @@ for p in D['patterns']:
     else: bout=[(0.,L0[-1])]
     for a,b in bout:
         if b-a<250: continue
-        q=np.r_[a,L0[(L0>a)&(L0<b)],b]; P=np.stack([np.interp(q,L0,P0[:,0]),np.interp(q,L0,P0[:,1])],1); P=doux(P,2.,2.2 if m=='tram' else 2.8); L=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))]
+        q=np.r_[a,L0[(L0>a)&(L0<b)],b]; P=np.stack([np.interp(q,L0,P0[:,0]),np.interp(q,L0,P0[:,1])],1); P=doux(P,2.,2.2 if m=='tram' else 2.8); P=royale(P) if m=='tram' else P; L=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))]
         S=[round(float((s-a)/(b-a)*L[-1])) for s in at if a<=s<=b]; Q=alleger(P,.05 if m=='tram' else .2)
         lignes.append([p['line'],m,nom(D['stops'][p['to']][2]),[int(round(v*10)) for w in Q for v in w],S])
         if m!='tram': continue

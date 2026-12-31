@@ -14,6 +14,12 @@ Jouer : https://dims5k.github.io/Bruxelles/
 
 120 km/h au plus sur la route. Un choc abîme la moto (barre sous le compteur : elle tire moins, fume, se raye) ; au-delà de 30 km/h de face, le pilote tombe puis repart au même endroit. Chaque livraison répare 25 %. Code : `conduite.js`.
 
+## Chocs et circulation
+
+`chocs.js` : chaque véhicule a une masse ; un choc le pousse, le fait tourner et enfonce la tôle du côté touché (six zones, niveau rangé dans la couleur envoyée à la carte graphique). Une voiture peu abîmée repart, une épave fume et les autres la contournent. Les voitures garées bougent aussi.
+
+Les voitures suivent les sens uniques et évitent les rues piétonnes (OpenStreetMap, centre compris), roulent à 30 ou 50 km/h, s'arrêtent aux feux et cèdent la priorité à droite. Hors du centre, les rails de tram suivent le tracé d'OpenStreetMap et les trams de la STIB s'y calent. Contrôle : `outils/verif.html#lat,lon,sens` et `outils/verif.html#centre`.
+
 ## Ce qui est vrai, ce qui est imaginé
 
 - Vrai : la place, la forme et la hauteur des bâtiments, les toits, les rues et leurs noms, les places, les allées des parcs, les pentes. Source : UrbIS, Paradigm, Région de Bruxelles-Capitale, licence CC0.
