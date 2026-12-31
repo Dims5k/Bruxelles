@@ -28,3 +28,9 @@ Pour agrandir la zone : télécharger d'autres carrés UrbIS et relancer `constr
 - Photos de matières (`data/photo`) : Poly Haven et ambientCG, domaine public (CC0).
 - Corps du pilote et des passants : MakeHuman (CC0), habillés et mis en pose par `outils/corps.py`.
 - La moto, le casque et les voitures sont modélisés dans `modeles.js`.
+
+## Circulation et transports
+
+- Lignes, tracés et arrêts : données ouvertes STIB-MIVB (extrait dans `outils/donnees/stib.json`, repris du dépôt Huntsama/brussels-live, licence MIT). Rails des trams 92 et 93 posés sur la plateforme de tram d'UrbIS.
+- Largeur des rues : UrbIS. Sens de circulation, feux et passages piétons : estimés.
+- `trafic.js` : voitures, motos, vélos, bus et trams.

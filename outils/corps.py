@@ -207,5 +207,26 @@ def passant(femme,n=2600):
             for d in range(2,6):
                 for u in(1,2): R[f'finger{d}-{u}.{s}']=('rel',axe(axe_doigt(C,s),.35))
         X=C.pose(R,[0,1,0],V,w);X[:,1]-=X[:,1].min();im.append((X,normales(X,T)))
-    col=np.array([L[i][4] for i in m]);mat=np.array([L[i][3] for i in m]);ex=b''.join(np.c_[np.round(X*10000),np.round(N*32000)].astype('<i2').tobytes() for X,N in im);ecrire('femme' if femme else 'homme',im[0][0],T,im[0][1],np.zeros((len(V),2)),mat,col,ex);return im,T,col
-if __name__=='__main__': pilote();passant(False);passant(True)
+    col=np.array([L[i][4] for i in m]);mat=np.array([L[i][3] for i in m]);ex=b''.join(np.c_[np.round(X*10000),np.round(N*32000)].astype('<i2').tobytes() for X,N in im);ecrire(('femme' if femme else 'homme')+('' if n>1500 else '2'),im[0][0],T,im[0][1],np.zeros((len(V),2)),mat,col,ex);return im,T,col
+def assis(nom,hanche,pen,main_,pied,NF_=1,tete=True,n=1700,couleurs=None):
+    """cycliste ou motard de la circulation"""
+    C=Corps(homme(False),1.78);fy=C.V[F].mean(1)[:,1];moy=lambda M:M[F].mean(1);hy=C.J['upperleg01.L'][1];bras=moy(AVB+BRAS);mt=moy(TETE)>.45;mm=moy(MAIN)>.5;mc=(moy(COU)>.5)&~mt;pc=(moy(PIED+JAMBE)>.5)&(fy<.13);haut=((fy>hy)&~mt&~mm&~mc)|((bras>.5)&~mm);bas=(fy>.075)&(~mm)&(fy<hy+.05)&(bras<.4);fz=C.V[F].mean(1);ty=C.J['head'];cr=mt&((fz[:,1]>ty[1]+.115)|(fz[:,2]<ty[2]-.005));c=couleurs or{}
+    L=[(haut,12,.022,c.get('h',TOILE),(255,255,255,255)),(bas,9,.012,TOILE,(38,42,54,0)),(pc,22,.014,CUIR,(28,24,22,0)),(mm,1,.004,c.get('g',PEAU),c.get('gc',(205,160,132,0))),(mc|(mt&~cr),0,.0,PEAU,(208,162,134,0)),(cr,4,.009,CHEV,(52,36,26,0))]
+    if not tete: L=L[:4]
+    Vs=[];Ts=[];Ws=[];Ms=[];k=0
+    for i,(mk,li,ep,mat,col) in enumerate(L): V,Q,uv,w=piece(C,mk,li,ep,0,(hy-.05,C.J['neck01'][1]-.02) if i==0 else None);Vs.append(V);Ts.append(tri(Q)+k);Ws.append(w);Ms.append(np.full(len(V),i));k+=len(V)
+    V,T,w,m=reduire(np.concatenate(Vs),np.concatenate(Ts),np.concatenate(Ws),np.concatenate(Ms),n);w/=w.sum(1,keepdims=True);rx=lambda t:axe([1,0,0],t);J=C.J;im=[]
+    for f in range(NF_):
+        p=np.radians(pen);R={'root':rx(p*.3),'spine05':rx(p*.7),'spine04':rx(p*.9),'spine03':rx(p),'spine02':rx(p*1.1),'spine01':rx(p*1.1),'neck01':rx(p*.6),'neck02':rx(p*.3),'neck03':rx(p*.1),'head':rx(0.02)}
+        for s,sx in(('L',1),('R',-1)):
+            g=np.array([sx*main_[0],main_[1],main_[2]]);q=pied(sx,f/NF_*2*np.pi);l=lambda a,b:np.linalg.norm(J[a+'.'+s]-J[b+'.'+s]);lb,la,lc,lj=l('lowerarm01','upperarm01'),l('wrist','lowerarm01'),l('lowerleg01','upperleg01'),l('foot','lowerleg01');po=g+np.array([0,.035,-.085])
+            R['upperarm01.'+s]=lambda P,s=s,po=po,lb=lb,la=la,sx=sx:rot(J['lowerarm01.'+s]-J['upperarm01.'+s],ik(P,po,lb,la,np.array([sx*.5,-.95,-.2]))-P);R['lowerarm01.'+s]=lambda P,s=s,po=po:rot(J['wrist.'+s]-J['lowerarm01.'+s],po-P);R['wrist.'+s]=lambda P,s=s,sx=sx:base_main(C,s,sx)
+            for d in range(2,6):
+                for u,a in((1,1.),(2,1.2)): R[f'finger{d}-{u}.{s}']=('rel',axe(axe_doigt(C,s),a))
+            ch=q+np.array([0,.09,-.06]);R['upperleg01.'+s]=lambda P,s=s,ch=ch,lc=lc,lj=lj,sx=sx:rot(J['lowerleg01.'+s]-J['upperleg01.'+s],ik(P,ch,lc,lj,np.array([sx*.12,.5,1.]))-P);R['lowerleg01.'+s]=lambda P,s=s,ch=ch:rot(J['foot.'+s]-J['lowerleg01.'+s],ch-P);R['foot.'+s]=rx(.12)
+        X=C.pose(R,hanche,V,w);im.append((X,normales(X,T)))
+    ex=b''.join(np.c_[np.round(X*10000),np.round(N*32000)].astype('<i2').tobytes() for X,N in im) if NF_>1 else b'';print(nom,'tete',C.P['head']);ecrire(nom,im[0][0],T,im[0][1],np.zeros((len(V),2)),np.array([L[i][3] for i in m]),np.array([L[i][4] for i in m]),ex);return im,T,np.array([L[i][4] for i in m])
+def circulation():
+    a=assis('cycliste',[0,1.02,-.20],24,(.27,1.06,.40),lambda sx,p:np.array([sx*.11,.30+.165*np.cos(p+(0 if sx>0 else np.pi)),.06+.165*np.sin(p+(0 if sx>0 else np.pi))]),12)
+    b=assis('motard',[0,.965,-.27],27,(.365,1.035,.335),lambda sx,p:np.array([sx*.2,.40,-.16]),1,False,1700,dict(h=CUIR,g=CUIR,gc=(24,24,26,0)));return a,b
+if __name__=='__main__': pilote();passant(False);passant(True);passant(False,620);passant(True,620);circulation()
