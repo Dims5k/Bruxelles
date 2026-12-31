@@ -1,6 +1,6 @@
-# Bruxelles en scooter
+# Bruxelles à moto
 
-Un jeu 3D dans le navigateur : livrer des frites en scooter dans le vrai centre de Bruxelles (2 km sur 1 km, de la place Anneessens au Parc de Bruxelles).
+Un jeu 3D dans le navigateur : livrer des frites à moto dans le vrai centre de Bruxelles (2 km sur 1 km, de la place Anneessens au Parc de Bruxelles).
 
 Jouer : https://dims5k.github.io/Bruxelles/
 
@@ -22,3 +22,9 @@ Jouer : https://dims5k.github.io/Bruxelles/
 - `outils/construire.py` : fabrique `data/` à partir des fichiers UrbIS (bâtiments 3D en SHP, couches StreetSurfaces, Blocks, StreetAxes et ContourLines)
 
 Pour agrandir la zone : télécharger d'autres carrés UrbIS et relancer `construire.py`.
+
+## Sources des matières et des corps
+
+- Photos de matières (`data/photo`) : Poly Haven et ambientCG, domaine public (CC0).
+- Corps du pilote et des passants : MakeHuman (CC0), habillés et mis en pose par `outils/corps.py`.
+- La moto, le casque et les voitures sont modélisés dans `modeles.js`.
