@@ -20,6 +20,10 @@ Jouer : https://dims5k.github.io/Bruxelles/
 
 Les voitures suivent les sens uniques et évitent les rues piétonnes (OpenStreetMap, centre compris), roulent à 30 ou 50 km/h, s'arrêtent aux feux et cèdent la priorité à droite. Hors du centre, les rails de tram suivent le tracé d'OpenStreetMap et les trams de la STIB s'y calent. Contrôle : `outils/verif.html#lat,lon,sens` et `outils/verif.html#centre`.
 
+## Monuments faits à la main
+
+`monuments.js` (modèles) et `sites.js` (emplacement, orientation, bâtiments remplacés, emprises). Faits : Atomium, arcades du Cinquantenaire, Palais de justice, Basilique, Porte de Hal, Colonne du Congrès, Cathédrale. Pour en ajouter un : relever l'emprise avec `outils/verif.html#bat,x,n,rayon`, ajouter une ligne dans `SITES` et une fonction dans `MONUMENTS`.
+
 ## Ce qui est vrai, ce qui est imaginé
 
 - Vrai : la place, la forme et la hauteur des bâtiments, les toits, les rues et leurs noms, les places, les allées des parcs, les pentes. Source : UrbIS, Paradigm, Région de Bruxelles-Capitale, licence CC0.
