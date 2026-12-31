@@ -13,15 +13,15 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
-<canvas id="vue"></canvas>
+<canvas id="vue"></canvas><div id="voile"></div>
 <div id="jeu" hidden>
   <div id="plaque"><b></b><span></span></div>
   <div id="mission"><i id="fleche"></i><div><b></b><span></span></div></div>
   <canvas id="carte" width="280" height="280"></canvas>
-  <div id="vite"><b>0</b><span>km/h</span></div>
+  <div id="vite"><b>0</b><span>km/h</span><i id="sante" role="img" aria-label="État de la moto : 100 %"><u></u></i></div>
   <div id="menu"><button id="bvue" aria-label="Changer de vue">Vue</button><button id="bheure" aria-label="Changer l'heure">Heure</button><button id="blieu">Lieux</button><button id="bson">Son</button></div>
   <div id="manche"><i></i></div>
   <button id="frein" class="pedale">Frein</button><button id="gaz" class="pedale">Gaz</button>
@@ -32,10 +32,11 @@
 <script>window.onerror = function (m, f, l) { var c = document.getElementById("etat"); if (c) c.textContent = "Problème : " + m + " (" + String(f).split("/").pop() + " " + l + ")"; };</script>
 <script src="terrain.js?v=10"></script>
 <script src="matieres.js?v=10"></script>
-<script src="moteur.js?v=10"></script>
+<script src="moteur.js?v=12"></script>
 <script src="modeles.js?v=10"></script>
-<script src="trafic.js?v=10"></script>
+<script src="trafic.js?v=12"></script>
 <script src="quartiers.js?v=11"></script>
-<script src="jeu.js?v=10"></script>
+<script src="conduite.js?v=12"></script>
+<script src="jeu.js?v=12"></script>
 </body>
 </html>

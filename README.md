@@ -10,6 +10,10 @@ Jouer : https://dims5k.github.io/Bruxelles/
 - Ordinateur : flèches ou ZQSD, V pour changer de vue.
 - Bouton « Heure » : fin de journée, plein jour ou nuit.
 
+## Conduite
+
+120 km/h au plus sur la route. Un choc abîme la moto (barre sous le compteur : elle tire moins, fume, se raye) ; au-delà de 30 km/h de face, le pilote tombe puis repart au même endroit. Chaque livraison répare 25 %. Code : `conduite.js`.
+
 ## Ce qui est vrai, ce qui est imaginé
 
 - Vrai : la place, la forme et la hauteur des bâtiments, les toits, les rues et leurs noms, les places, les allées des parcs, les pentes. Source : UrbIS, Paradigm, Région de Bruxelles-Capitale, licence CC0.
