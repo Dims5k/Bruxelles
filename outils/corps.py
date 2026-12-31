@@ -101,7 +101,7 @@ def ourlet(V,Q,test):
     for t in test: m=b&t(V);V[m,1]=V[m,1].mean() if m.any() else 0
     return V
 def tri(Q): return np.array([t for a,b,c,d in Q for t in ((a,b,c),(a,c,d)) if len(set(t))==3])
-def reduire(V,T,W_,mat,n):
+def reduire(V,T,W_,mat,n,poids=None):
     """effondre les arêtes les moins utiles (quadriques) jusqu'à n triangles"""
     T=[list(t) for t in T];vt=[set() for _ in V]
     for i,t in enumerate(T): [vt[a].add(i) for a in t]
@@ -109,7 +109,7 @@ def reduire(V,T,W_,mat,n):
     for t in T:
         a,b,c=V[t];m=np.cross(b-a,c-a);l=np.linalg.norm(m)
         if l<1e-12: continue
-        p=np.append(m/l,-(m/l)@a);K=np.outer(p,p)*l
+        p=np.append(m/l,-(m/l)@a);K=np.outer(p,p)*l*(1 if poids is None else poids[t].mean())
         for a in t: Qd[a]+=K
     bord=np.zeros(len(V),bool);cnt={}
     for t in T:
@@ -198,7 +198,8 @@ def passant(femme,n=2600):
     L=[(haut,12,lambda V:.020+.012*(V[:,1]<hy+.12),TOILE,(255,255,255,255)),(bas,9,.012,TOILE,(40,46,60,0) if not femme else (28,28,33,0)),(pied,22,.014 if not femme else .017,CUIR,(28,24,22,0)),(mm,1,.001,PEAU,(205,160,132,0)),(mc|(mt&~cr),0,.0,PEAU,(208,162,134,0)),(cr,4,(lambda V:.016+.03*np.clip((ty[1]+.06-V[:,1])/.15,0,1)) if femme else .009,CHEV,(52,36,26,0) if not femme else (74,50,32,0))]
     Vs=[];Ts=[];Ws=[];Ms=[];k=0
     for i,(mk,li,ep,mat,col) in enumerate(L): V,Q,uv,w=piece(C,mk,li,ep,0,(hy-.2,C.J['neck01'][1]-.02) if i==0 else None,{0:[lambda V:V[:,1]<hy+.1],1:[lambda V:(V[:,1]<.5)&(V[:,0]>0),lambda V:(V[:,1]<.5)&(V[:,0]<0)],2:[lambda V:V[:,0]>0,lambda V:V[:,0]<0]}.get(i,()));w=jupe(V,w,hy) if i==0 else w;Vs.append(V);Ts.append(tri(Q)+k);Ws.append(w);Ms.append(np.full(len(V),i));k+=len(V)
-    V,T,w,m=reduire(np.concatenate(Vs),np.concatenate(Ts),np.concatenate(Ws),np.concatenate(Ms),n);w/=w.sum(1,keepdims=True);im=[];rx=lambda t:axe([1,0,0],t);J=C.J
+    oe=(C.J['eye.L']+C.J['eye.R'])/2;tout=np.concatenate(Vs);po=np.where((np.concatenate(Ms)==4)&(tout[:,2]>oe[2]-.05)&(np.abs(tout[:,1]-oe[1]+.02)<.12),14.,1.)
+    V,T,w,m=reduire(np.concatenate(Vs),np.concatenate(Ts),np.concatenate(Ws),np.concatenate(Ms),n,po);w/=w.sum(1,keepdims=True);im=[];rx=lambda t:axe([1,0,0],t);J=C.J
     for f in range(NF+1):
         p=f/NF*2*np.pi;R={'root':axe([0,1,0],-.09*np.sin(p)),'spine03':axe([0,1,0],.10*np.sin(p))@rx(.05),'neck01':rx(.03)}
         for s,sx,q in(('L',1,p),('R',-1,p+np.pi)):
@@ -207,7 +208,7 @@ def passant(femme,n=2600):
             for d in range(2,6):
                 for u in(1,2): R[f'finger{d}-{u}.{s}']=('rel',axe(axe_doigt(C,s),.35))
         X=C.pose(R,[0,1,0],V,w);X[:,1]-=X[:,1].min();im.append((X,normales(X,T)))
-    col=np.array([L[i][4] for i in m]);mat=np.array([L[i][3] for i in m]);ex=b''.join(np.c_[np.round(X*10000),np.round(N*32000)].astype('<i2').tobytes() for X,N in im);ecrire(('femme' if femme else 'homme')+('' if n>1500 else '2'),im[0][0],T,im[0][1],np.zeros((len(V),2)),mat,col,ex);return im,T,col
+    col=np.array([L[i][4] for i in m]);mat=np.array([L[i][3] for i in m]);ex=b''.join(np.c_[np.round(X*10000),np.round(N*32000)].astype('<i2').tobytes() for X,N in im);uv=np.where((m==4)[:,None],np.stack([V[:,0]/.1,((V[:,1]-oe[1])/.1).clip(-4,3)+(20 if femme else 0)],1),[0.,-9.]);print('yeux',C.J['eye.L'],'bouche',C.J['oris05'],C.J['oris01'],'visage',C.J['jaw']);ecrire(('femme' if femme else 'homme')+('' if n>1500 else '2'),im[0][0],T,im[0][1],uv,mat,col,ex);return im,T,col
 def assis(nom,hanche,pen,main_,pied,NF_=1,tete=True,n=1700,couleurs=None):
     """cycliste ou motard de la circulation"""
     C=Corps(homme(False),1.78);fy=C.V[F].mean(1)[:,1];moy=lambda M:M[F].mean(1);hy=C.J['upperleg01.L'][1];bras=moy(AVB+BRAS);mt=moy(TETE)>.45;mm=moy(MAIN)>.5;mc=(moy(COU)>.5)&~mt;pc=(moy(PIED+JAMBE)>.5)&(fy<.13);haut=((fy>hy)&~mt&~mm&~mc)|((bras>.5)&~mm);bas=(fy>.075)&(~mm)&(fy<hy+.05)&(bras<.4);fz=C.V[F].mean(1);ty=C.J['head'];cr=mt&((fz[:,1]>ty[1]+.115)|(fz[:,2]<ty[2]-.005));c=couleurs or{}
@@ -229,4 +230,7 @@ def assis(nom,hanche,pen,main_,pied,NF_=1,tete=True,n=1700,couleurs=None):
 def circulation():
     a=assis('cycliste',[0,1.02,-.20],24,(.27,1.06,.40),lambda sx,p:np.array([sx*.11,.30+.165*np.cos(p+(0 if sx>0 else np.pi)),.06+.165*np.sin(p+(0 if sx>0 else np.pi))]),12)
     b=assis('motard',[0,.965,-.27],27,(.365,1.035,.335),lambda sx,p:np.array([sx*.2,.40,-.16]),1,False,1700,dict(h=CUIR,g=CUIR,gc=(24,24,26,0)));return a,b
-if __name__=='__main__': pilote();passant(False);passant(True);passant(False,620);passant(True,620);circulation()
+if __name__=='__main__':
+    if 'passants' not in sys.argv: pilote()
+    passant(False,4300);passant(True,4300);passant(False,620);passant(True,620)
+    if 'passants' not in sys.argv: circulation()

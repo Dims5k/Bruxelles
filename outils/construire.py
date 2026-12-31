@@ -22,7 +22,20 @@ for a,(i,t,b) in zip(o,shp(R+'/ContourLines.shp')):
         for (x,y) in r[::3]-O:
             if -60<x<LX+60 and -60<y<LY+60: c=cel[(int(x//4),int(y//4))]; c[0]+=x;c[1]+=y;c[2]+=z;c[3]+=1
 P=np.array([[c[0]/c[3],c[1]/c[3],c[2]/c[3]] for c in cel.values()]); PAS=4; NX,NY=LX//PAS+1,LY//PAS+1
-gx,gy=np.meshgrid(np.arange(NX)*PAS,np.arange(NY)*PAS); T=griddata(P[:,:2],P[:,2],(gx,gy),'linear'); m=np.isnan(T); T[m]=griddata(P[:,:2],P[:,2],(gx[m],gy[m]),'nearest'); T=gaussian_filter(T,1.4)
+gx,gy=np.meshgrid(np.arange(NX)*PAS,np.arange(NY)*PAS); T=griddata(P[:,:2],P[:,2],(gx,gy),'linear'); m=np.isnan(T); T[m]=griddata(P[:,:2],P[:,2],(gx[m],gy[m]),'nearest'); 
+# De vraies rues : jamais plus de 7 % de pente. Les marches brusques des courbes de niveau (murs, talus, escaliers) sont étalées, puis arrondies.
+def adoucir(T,pente):
+    T=gaussian_filter(T,3.); D=[(0,1,1.),(1,0,1.),(1,1,2**.5),(1,-1,2**.5)]
+    def env(A):
+        for _ in range(400):
+            B_=A.copy()
+            for dy,dx,l in D:
+                for sy,sx in((dy,dx),(-dy,-dx)):
+                    q=np.full_like(A,1e9); ys,xs=slice(max(0,sy),NY+min(0,sy)),slice(max(0,sx),NX+min(0,sx)); yo,xo=slice(max(0,-sy),NY+min(0,-sy)),slice(max(0,-sx),NX+min(0,-sx)); q[ys,xs]=A[yo,xo]+pente*PAS*l; A=np.minimum(A,q)
+            if np.abs(A-B_).max()<1e-3: break
+        return A
+    return gaussian_filter((env(T)-env(-T))/2,4.5)
+T=adoucir(T,.07); g_=np.hypot(*np.gradient(T,PAS))*100; print('pente max %.1f %%, 95e centile %.1f %%'%(g_.max(),np.percentile(g_,95)))
 def sol(x,y):
     u=min(max(x/PAS,0),NX-1.001); v=min(max(y/PAS,0),NY-1.001); i,j=int(u),int(v); u-=i;v-=j
     return (T[j,i]*(1-u)+T[j,i+1]*u)*(1-v)+(T[j+1,i]*(1-u)+T[j+1,i+1]*u)*v
@@ -161,7 +174,11 @@ def haut(x,y):
 GP=np.array([860.,697.]); M=8
 def drape(rings,couche,dz,teinte,ech=4):
     if len(rings[0])<3: return
-    p=[np.array(q) for q in fusion(rings)]; q=np.array(p); a,b=np.floor(q.min(0)/M).astype(int),np.floor(q.max(0)/M).astype(int)
+    p=[np.array(q) for q in fusion(rings)]
+    for f_ in(lambda w:w[0],lambda w:LX-w[0],lambda w:w[1],lambda w:LY-w[1]):
+        if len(p)>2: p=coupe(p,f_,0)
+    if len(p)<3: return
+    q=np.array(p); a,b=np.floor(q.min(0)/M).astype(int),np.floor(q.max(0)/M).astype(int)
     for i in range(a[0],b[0]+1):
         c=coupe(coupe(p,lambda w:w[0]-i*M,0),lambda w:(i+1)*M-w[0],0)
         if len(c)<3: continue
@@ -173,9 +190,9 @@ def drape(rings,couche,dz,teinte,ech=4):
             pt,tri=tailler([tuple(w) for w in (e if aire(e)>0 else e[::-1])]); v=[(w[0],w[1],sol(*w)+dz) for w in pt]; ox,oy=CH*min(max(i*M//CH,0),15),CH*min(max(j*M//CH,0),7)
             poser([tuple(v[k] for k in t) for t in tri],(0,0,1),lambda w:((w[0]-ox)/ech,(w[1]-oy)/ech),couche,teinte)
 G=(255,255,255,255)
-for i in range(-2,LX//16+2):
-    for j in range(-2,LY//16+2):
-        q=[(i*16,j*16),(i*16+16,j*16),(i*16+16,j*16+16),(i*16,j*16+16)]; v=[(x,y,sol(x,y)-.35) for x,y in q]; poser([(v[0],v[1],v[2]),(v[0],v[2],v[3])],(0,0,1),lambda w:(w[0]%CH/4,w[1]%CH/4),ASPH,G)
+for i in range(0,LX//16):
+    for j in range(0,LY//16+1):
+        jh=min(j*16+16,LY); q=[(i*16,j*16),(i*16+16,j*16),(i*16+16,jh),(i*16,jh)]; v=[(x,y,sol(x,y)-.35) for x,y in q]; poser([(v[0],v[1],v[2]),(v[0],v[2],v[3])],(0,0,1),lambda w:(w[0]%CH/4,w[1]%CH/4),ASPH,G)
 for a,r in blocs: drape(r,{'CB':COUR,'GB':HERBE,'RB':GRAVIER}[a['TYPE']],0,G)
 for a,r in surf:
     t=a['TYPE']; c=np.mean(r[0],0); dgp=np.hypot(*(c-GP)); nom=a['STRNAMEFRE']; v=random.randint(-7,7); g=(248+v,)*3+(255,)
@@ -207,7 +224,7 @@ print('sol ok',sum(len(b.i)//3 for b in B.values()))
 # ---------- les bâtiments ----------
 cx=lambda r:np.mean(r[:,:2],0)
 rues=[ (a['STRNAMEFRE'],np.mean(r[0],0)) for a,r in surf if a['TYPE']=='S']
-SPE=[((818,692),'gothique',40),((1385,830),'gothique',45),((707,838),'pierre',35),((1580,150),'pierre',90),((1700,770),'pierre',70),((840,97),'annees60',30)]
+SPE=[((905,655),'guilde',22),((818,692),'gothique',40),((1385,830),'gothique',45),((707,838),'pierre',35),((1580,150),'pierre',90),((1700,770),'pierre',70),((840,97),'annees60',30)]
 ORI=[0,0,0]; st2=[0,0]; PB=np.full((RY,RX),1e3,np.float32); COUV=np.zeros((RY,RX),np.uint64); RUE=[]; TOITS=[]; FAC=[]; rng=random.Random(5)
 st=[0,0,0]; nbs=0; BATI={}; TERR=[]; POTS=[]
 for s,L in faces.items():
@@ -335,6 +352,7 @@ for s,L in faces.items():
             if cotes: q+=[(w(ua,za,0),w(ua,za,e),w(ua,zb,e),w(ua,zb,0),(-d[0],-d[1],0)),(w(ub,za,e),w(ub,za,0),w(ub,zb,0),w(ub,zb,e),(d[0],d[1],0))]
             for A_,B_,C_,D_,N_ in q: poser([(A_,B_,C_),(A_,C_,D_)],N_,lambda p:((p[0]*d[0]+p[1]*d[1])%64,p[2]%64),BORD,te_)
         if rdc in(23,24,26) and lar>2: relief_(0,lar,base-.2,base+.62,.055,(112,118,127,255),False)
+        if dgp<95 and style=='guilde': continue # Grand-Place : la photo de la façade est posée devant
         if lar>3.4 and ega-base>6 and style not in('verre','moderne') and rng.random()<.62: relief_(lar-.19,lar-.09,base,ega-.15,.115,(132,136,140,255))
         # corniche
         if lar>2.6 and ega-base>5 and style not in('verre','moderne','gothique') and ztop-ega<1.2:
@@ -468,23 +486,12 @@ def ruban(P,w,dz,couche,te_,dec=0.):
 def pas(P,h):
     P=np.array(P,float); L=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))]; m=np.r_[True,np.diff(L)>1e-6]; P,L=P[m],L[m]; q=np.linspace(0,L[-1],max(2,int(L[-1]/h)+1)); return np.stack([np.interp(q,L,P[:,0]),np.interp(q,L,P[:,1])],1)
 def doux(P,h,sg): P=pas(P,h); e=P[[0,-1]].copy(); P=gaussian_filter(P,(sg/h,0),mode='nearest'); P[0],P[-1]=e; return P
-lignes=[]; voies=[]
-for l in ST['lignes']:
-    if l['m']=='metro' or l['m']=='tram' and l['l'] not in('92','93'): continue
-    P=doux(l['p'],2.,2.2 if l['m']=='tram' else 2.8)
-    if l['m']=='bus': # le bus tient sa droite tant que la chaussée le permet
-        T_=np.gradient(P,axis=0); T_/=np.hypot(*T_.T)[:,None]+1e-9; Nn=np.stack([T_[:,1],-T_[:,0]],1); dc=[]
-        for p,n_ in zip(P,Nn):
-            r_=next((e for e in np.arange(0,9,.4) if classe(*(p+n_*e))!=2),9); g_=next((e for e in np.arange(0,9,.4) if classe(*(p-n_*e))!=2),9); dc.append(float(np.clip((r_-g_)/2+min(max((r_+g_)/4,0),2.0) if r_+g_>6 else (r_-g_)/2,-2.5,2.5)) if classe(*p)==2 else 0)
-        P=P+Nn*gaussian_filter(np.array(dc),4)[:,None]; P=gaussian_filter(P,(1.2,0),mode='nearest')
-    elif not any(np.hypot(*(np.array(v[len(v)//2])-P[len(P)//2]))<1.2 for v in voies): voies.append(P)
-    ar_=[]; 
-    for a in ST['arrets']:
-        if a[0] in l['s']: e=np.hypot(*(P-np.array(a[1:3])).T); k=int(e.argmin()); ar_.append(k*2) if e[k]<14 else 0
-    lignes.append([l['l'],l['m'],l['to'],[[round(float(x),1),round(float(y),1)] for x,y in P],sorted(ar_)])
+RES=json.loads(gzip.open(OUT+'/reseau.bin').read()); voies=[]
+for r_ in RES['rails']:
+    P=pas(np.array(r_).reshape(-1,2)/10,1.5); k=[i for i,q in enumerate(P) if -9<q[0]<LX+9 and -9<q[1]<LY+9]
+    if len(k)>4: voies+=[P[c] for c in np.split(np.array(k),np.where(np.diff(k)>1)[0]+1) if len(c)>4]
+lignes=[]
 for P in voies:
-    P=doux(P,1.5,1.)
-    ruban(P,2.5,.004,COUR,(150,148,146,255)) if False else None
     for e in(-.7175,.7175): ruban(P,.20,.006,BORD,(70,70,74,255),e); ruban(P,.075,.012,58,(214,216,220,255),e)
     # fil de contact
     for k in range(0,len(P)-4,4):
@@ -578,6 +585,11 @@ for (i,j),b in sorted(B.items()):
     I=np.array(b.i,'<u4'); data=struct.pack('<4sIII',b'BXL1',nv,len(I),0)+V.tobytes()+I.tobytes(); z=gzip.compress(data,9,mtime=0); tot+=len(z); open(f'{OUT}/v_{i}_{j}.bin','wb').write(z); y=v[:,1]/50; liste.append([i,j,round(float(y.min()),1),round(float(y.max()),1)])
 open(OUT+'/relief.bin','wb').write(gzip.compress((T*100).astype('<i2').tobytes(),9,mtime=0))
 code=np.zeros_like(cls); code[bat]=1; code[(cls==3)]=2; code[np.isin(cls,(2,))]=3; code[np.isin(cls,(4,6,8,1))]=4; code[cls==5]=5; code[cls==9]=1
+# bâtiments du centre qui débordent du cadre : l'atelier ne doit pas les reconstruire
+bm=Image.new('L',(LX+128,LY+128),0); bd=ImageDraw.Draw(bm)
+for rings,_,_ in BATI.values():
+    for r in rings: bd.polygon([(float(q[0])+64,float(q[1])+64) for q in r],1)
+bm=np.array(bm); bm[64:64+LY,64:64+LX]=0; open(OUT+'/bord.bin','wb').write(gzip.compress(bm.astype('u1').tobytes(),9,mtime=0)); print('bord',int(bm.sum()),'m2')
 open(OUT+'/sol.bin','wb').write(gzip.compress(code.astype('u1').tobytes(),9,mtime=0))
 pal={0:(40,44,58),1:(74,80,98),2:(214,218,226),3:(214,218,226),4:(236,214,160),5:(96,150,92),6:(190,196,170),7:(120,128,150),8:(110,150,100),9:(84,70,74)}
 im=np.zeros((RY,RX,3),'u1')
