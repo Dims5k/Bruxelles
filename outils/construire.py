@@ -137,13 +137,17 @@ def poser(tris,nor,uv,couche,teinte,drap=0):
 # ---------- carte des matières (0,5 m) ----------
 RX,RY=LX*2,LY*2; ras=Image.new('L',(RX,RY),0); dr=ImageDraw.Draw(ras); px=lambda r:[(float(p[0])*2,float(p[1])*2) for p in r]
 nB,_,oB=dbf(R+'/Blocks.dbf'); blocs=[(a,[net(r-O) for r in poly(b)]) for a,(i,t,b) in zip(oB,shp(R+'/Blocks.shp'))]
-nS,_,oS=dbf(R+'/StreetSurfaces.dbf'); surf=[(a,[net(r-O) for r in poly(b)]) for a,(i,t,b) in zip(oS,shp(R+'/StreetSurfaces.shp')) if a['LVL']=='0' and a['TYPE'] not in('MT','MS','RT','RS','A','AC','K','G')]
-CL={'SW':3,'S':2,'I':2,'C':2,'IC':2,'P':4,'M':8}
+nS,_,oS=dbf(R+'/StreetSurfaces.dbf'); surf=[(a,[net(r-O) for r in poly(b)]) for a,(i,t,b) in zip(oS,shp(R+'/StreetSurfaces.shp')) if a['LVL']=='0' and a['TYPE'] not in('MT','MS','RT','RS','A','AC','G')]
+CL={'SW':3,'S':2,'I':2,'C':2,'IC':2,'P':4,'M':8,'K':2}
+ABRICOT=lambda a:a['TYPE']=='M' and a['STRNAMEFRE']=="Boulevard de l'Impératrice"
+VERT=lambda a,r:200<sum(abs(aire(q)) for q in r[:1]) and not any(k in a['STRNAMEFRE'] for k in('Anspach','Lemonnier','Fontainas',"Boulevard de l'Impératrice"))
 for a,r in blocs: dr.polygon(px(r[0]),{'CB':1,'GB':5,'RB':9}[a['TYPE']]); [dr.polygon(px(h),0) for h in r[1:]]
 parc=np.array(ras)==5
 for a,r in surf:
     c=np.mean(r[0],0); q=parc[min(max(int(c[1]*2),0),RY-1),min(max(int(c[0]*2),0),RX-1)]; a['parc']=bool(q)
-    ordre=CL[a['TYPE']]; dr.polygon(px(r[0]),6 if q and ordre in(2,3) else ordre); [dr.polygon(px(h),1 if not q else 5) for h in r[1:] if len(h)>2]
+    ordre=CL[a['TYPE']]
+    if a['TYPE']=='M' and not VERT(a,r): ordre=4
+    dr.polygon(px(r[0]),6 if q and ordre in(2,3) else ordre); [dr.polygon(px(h),1 if not q else 5) for h in r[1:] if len(h)>2]
 bat=Image.new('L',(RX,RY),0); db=ImageDraw.Draw(bat); H=np.full((RY,RX),-1e3,np.float32)
 sols={}
 def charge(d):
@@ -172,6 +176,16 @@ def haut(x,y):
     i,j=int(x*2),int(y*2); return float(H[j,i]) if 0<=i<RX and 0<=j<RY else -1e3
 # ---------- le sol ----------
 GP=np.array([860.,697.]); M=8
+HALL=(np.array([1158.5,581.4]),np.array([-.638,-.770]),np.array([-.770,.638]),11.2,-26.,-.9) # milieu, axe u, axe z vers la place, demi-largeur, fond, seuil
+def seuil(m): return abs((np.array(m[:2])-HALL[0])@HALL[1])<10.5 and -4<(np.array(m[:2])-HALL[0])@HALL[2]<2.5
+def hors_hall(e):
+    o,u,z,w,z0,z1=HALL; e=[np.array(q,float) for q in e]
+    if np.hypot(*(np.mean(e,0)[:2]-o))>45: return [e]
+    f=[lambda q:w-(q[:2]-o)@u,lambda q:w+(q[:2]-o)@u,lambda q:(q[:2]-o)@z-z0,lambda q:z1-(q[:2]-o)@z]; R=[]
+    for g in f:
+        if len(e)<3: break
+        R.append(coupe(e,lambda q:-g(q),0)); e=coupe(e,g,0)
+    return [k for k in R if len(k)>2]
 def drape(rings,couche,dz,teinte,ech=4):
     if len(rings[0])<3: return
     p=[np.array(q) for q in fusion(rings)]
@@ -185,21 +199,25 @@ def drape(rings,couche,dz,teinte,ech=4):
         for j in range(a[1],b[1]+1):
             e=coupe(coupe(c,lambda w:w[1]-j*M,0),lambda w:(j+1)*M-w[1],0)
             if len(e)<3: continue
-            e=net(np.array(e))
-            if len(e)<3 or abs(aire(e))<.01: continue
-            pt,tri=tailler([tuple(w) for w in (e if aire(e)>0 else e[::-1])]); v=[(w[0],w[1],sol(*w)+dz) for w in pt]; ox,oy=CH*min(max(i*M//CH,0),15),CH*min(max(j*M//CH,0),7)
-            poser([tuple(v[k] for k in t) for t in tri],(0,0,1),lambda w:((w[0]-ox)/ech,(w[1]-oy)/ech),couche,teinte)
+            for e in hors_hall(e):
+                e=net(np.array(e))
+                if len(e)<3 or abs(aire(e))<.01: continue
+                pt,tri=tailler([tuple(w) for w in (e if aire(e)>0 else e[::-1])]); v=[(w[0],w[1],sol(*w)+dz) for w in pt]; ox,oy=CH*min(max(i*M//CH,0),15),CH*min(max(j*M//CH,0),7)
+                poser([tuple(v[k] for k in t) for t in tri],(0,0,1),lambda w:((w[0]-ox)/ech,(w[1]-oy)/ech),couche,teinte)
 G=(255,255,255,255)
 for i in range(0,LX//16):
     for j in range(0,LY//16+1):
-        jh=min(j*16+16,LY); q=[(i*16,j*16),(i*16+16,j*16),(i*16+16,jh),(i*16,jh)]; v=[(x,y,sol(x,y)-.35) for x,y in q]; poser([(v[0],v[1],v[2]),(v[0],v[2],v[3])],(0,0,1),lambda w:(w[0]%CH/4,w[1]%CH/4),ASPH,G)
+        jh=min(j*16+16,LY); q=[(i*16,j*16),(i*16+16,j*16),(i*16+16,jh),(i*16,jh)]; G0=lambda w:(w[0]%CH/4,w[1]%CH/4)
+        for e in hors_hall(q):
+            v=[(x,y,sol(x,y)-.35) for x,y in e]; poser([(v[0],v[k],v[k+1]) for k in range(1,len(v)-1)],(0,0,1),G0,ASPH,G)
 for a,r in blocs: drape(r,{'CB':COUR,'GB':HERBE,'RB':GRAVIER}[a['TYPE']],0,G)
 for a,r in surf:
     t=a['TYPE']; c=np.mean(r[0],0); dgp=np.hypot(*(c-GP)); nom=a['STRNAMEFRE']; v=random.randint(-7,7); g=(248+v,)*3+(255,)
     if a['parc'] and t in('S','I','SW'): drape(r,GRAVIER,.09,g)
     elif t=='SW': drape(r,DALLE,.13,g)
     elif t=='P': drape(r,PLACE if 'Grand-Place' in nom or 'Grand' in nom else DALLE,.02,g)
-    elif t=='M': drape(r,HERBE if 200<sum(abs(aire(q)) for q in r[:1]) and not any(k in nom for k in('Anspach','Lemonnier','Fontainas')) else DALLE,.06,g)
+    elif ABRICOT(a): drape(r,GRAVIER,.06,(255,226,178,255))
+    elif t=='M': drape(r,HERBE if VERT(a,r) else DALLE,.06,g)
     elif t in('C','IC'): drape(r,COUR,0,(196,196,200,255))
     else: drape(r,PAVE if (dgp<330 and a['HIERARCHY'] in('DR','T')) or 'Royale' in nom and 'Place' in nom or 'Sablon' in nom or 'Palais' in nom else ASPH,0,g)
     if t=='SW' and not a['parc']: # bordures en pierre bleue
@@ -322,7 +340,8 @@ for s,L in faces.items():
             elif style=='annees60': rdc=rnd.choice([GF['vitrine'],GF['garage'],GF['bureau']])
             else: rdc=rnd.choice([GF['maison']]*5+[20,21,22,47,48,49,26])
         zr=base+hg; gb=max(1,round(lar/5.2)); lt=(rnd.randint(120,255),rnd.randint(110,235),rnd.randint(110,235),255) if rdc in(20,21,22,27,47,48,49) else te
-        bande(None,base-.0,lambda q:(q[0]/lar*gb,.01),rdc,lt); bande(base,zr,lambda q:(q[0]/lar*gb,(q[1]-base)/hg*.985+.008),rdc,lt)
+        porte=str(s).endswith('755792') and abs((milieu-HALL[0])@HALL[1])<10.4 and abs((milieu-HALL[0])@HALL[2])<2.5
+        if not porte: bande(None,base-.0,lambda q:(q[0]/lar*gb,.01),rdc,lt); bande(base,zr,lambda q:(q[0]/lar*gb,(q[1]-base)/hg*.985+.008),rdc,lt)
         if ega>zr+1:
             et=max(1,round((ega-zr)/3.45)) if style!='gothique' else max(1,round((ega-zr)/7)); hh=(ega-zr)/et; bande(zr,ega,lambda q:(q[0]/lar*nb/2,(q[1]-zr)/hh/2),si*2,te)
             if style in('brique','blanc','creme','briquejaune','pierre','guilde','annees60'): FAC.append([*[round(float(v),2) for v in(*(o0+d*u0),zr,math.atan2(n2[1],n2[0]),lar,hh)],nb,et,si,te[3],*te[:3],rdc,gb,round(hg,2)])
@@ -353,7 +372,7 @@ for s,L in faces.items():
             q=[(w(ua,za,e),w(ub,za,e),w(ub,zb,e),w(ua,zb,e),nor),(w(ua,zb,e),w(ub,zb,e),w(ub,zb,0),w(ua,zb,0),(0,0,1))]
             if cotes: q+=[(w(ua,za,0),w(ua,za,e),w(ua,zb,e),w(ua,zb,0),(-d[0],-d[1],0)),(w(ub,za,e),w(ub,za,0),w(ub,zb,0),w(ub,zb,e),(d[0],d[1],0))]
             for A_,B_,C_,D_,N_ in q: poser([(A_,B_,C_),(A_,C_,D_)],N_,lambda p:((p[0]*d[0]+p[1]*d[1])%64,p[2]%64),BORD,te_)
-        if rdc in(23,24,26) and lar>2: relief_(0,lar,base-.2,base+.62,.055,(112,118,127,255),False)
+        if rdc in(23,24,26) and lar>2 and not porte: relief_(0,lar,base-.2,base+.62,.055,(112,118,127,255),False)
         if dgp<95 and style=='guilde': continue # Grand-Place : la photo de la façade est posée devant
         if lar>3.4 and ega-base>6 and style not in('verre','moderne') and rng.random()<.62: relief_(lar-.19,lar-.09,base,ega-.15,.115,(132,136,140,255))
         # corniche
@@ -378,7 +397,7 @@ for s,(rings,si,te) in BATI.items():
                     x,y=int(m[0]*2),int(m[1]*2)
                     if not(1<x<RX-2 and 1<y<RY-2): continue
                     bas=float(PB[y,x]); g=sol(*m); top=min(bas+.05,haut(*(m-n*.7))); met+=1
-                    if bas<g+.35 or top<g+.4: continue
+                    if bas<g+.35 or top<g+.4 or seuil(m): continue
                     trous+=1; V=[(*a,sol(*a)-.3),(*b,sol(*b)-.3),(*b,top),(*a,top)]; t2=[(V[0],V[1],V[2]),(V[0],V[2],V[3])]
                     o1=lambda w,a=a,d=d,g=g:(float(np.dot(np.array(w[:2])-a,d))/4,(w[2]-g)/4); poser(t2,(n[0],n[1],0),o1,si*2+1,te)
 print('bords contrôlés',met,'trous bouchés',trous);print('batiments',nbs,'murs',st[0],'mitoyens retirés',st[1],'sur rue',st[2])
@@ -399,6 +418,7 @@ for r,N,si,te,style,pl in TOITS:
                 g=sol(m[0],m[1]); ba=g if ho<-500 else ho
                 if m[2]-ba<1.6: continue
                 lo,h2=max(0,math.ceil(ba-g+.55)),min(62,math.floor(min(m[2],hi+.6)-g-.55)); ctl+=1
+                if seuil(m): lo=max(lo,6)
                 if h2<=lo: continue
                 c=couvert(x,y); q=lo
                 while q<h2:
@@ -476,6 +496,48 @@ for a,(i,t,b) in zip(oA,shp(R+'/StreetAxes.shp')):
                     if e and e>(4.2 if sg==1 else 5.2) and classe(*(p+n_*(e+.3)))==3:
                         q=p+n_*(e-1.10)
                         if all(classe(*(q+d*k))==2 for k in(-2.4,0,2.4)): auto.append([round(float(q[0]),1),round(float(q[1]),1),round(math.atan2(d[1],d[0])+(0 if sg==1 else math.pi),2)])
+# parkings en plein air : rangées perpendiculaires le long des grands côtés, puis rangées centrales, avec des allées de 5,5 m
+LIGNE=(232,232,226,255); nbp=0
+def trait(a,b,w=.11):
+    d=b-a; l=np.hypot(*d); q=np.array([d[1],-d[0]])/max(l,1e-6)*w/2; V=[a-q,a+q,b+q,b-q]; poser([tuple((*V[i],sol(*V[i])+.016) for i in t) for t in((0,1,2),(0,2,3))],(0,0,1),lambda w_:(w_[0]%64,w_[1]%64),BORD,LIGNE,1)
+for a_,r_ in surf:
+    if a_['TYPE']!='K' or a_['parc']: continue
+    P=r_[0]; 
+    if aire(P)<0: P=P[::-1]
+    im_=Image.new('1',(RX,RY)); ImageDraw.Draw(im_).polygon(px(P),1); mk=np.array(im_)&~bat; prof_=distance_transform_edt(mk)/2
+    pr=lambda q: float(prof_[min(max(int(q[1]*2),0),RY-1),min(max(int(q[0]*2),0),RX-1)]); pose_=[]
+    def place(c,ax,cote):
+        """c : centre, ax : sens de la voiture (vers l'allée)"""
+        global nbp
+        t=np.array([-ax[1],ax[0]])
+        if min(pr(c+ax*u+t*v) for u in(-2.3,0,2.3) for v in(-.9,.9))<(.0 if cote else .6): return
+        if any(pr(c+ax*u)<1.0 for u in(4.,6.,7.5)): return
+        for (q,b) in pose_:
+            for u in(-1.6,0,1.6,4.5,7.):
+                for w in(-1.6,0,1.6):
+                    if np.hypot(*(c+ax*u-q-b*w))<(2.3 if u<2 else 1.7): return
+            for w in(4.5,7.):
+                if np.hypot(*(c-q-b*w))<1.7: return
+        pose_.append((c,ax))
+        for v in(-1.25,1.25): trait(c+ax*2.4+t*v,c-ax*2.4+t*v)
+        if random.random()<.84:
+            k=1 if random.random()<.5 else -1; auto.append([round(float(c[0]),1),round(float(c[1]),1),round(math.atan2(ax[1]*k,ax[0]*k),2)]); nbp+=1
+    crx=lambda u,v:u[0]*v[1]-u[1]*v[0]
+    C_=[p for k,p in enumerate(P) if abs(crx(P[k]-P[k-1],P[(k+1)%len(P)]-P[k]))/max(1e-6,np.hypot(*(P[k]-P[k-1]))*np.hypot(*(P[(k+1)%len(P)]-P[k])))>.12]
+    if len(C_)<3: C_=list(P)
+    cot=sorted([(C_[k-1],C_[k]) for k in range(len(C_))],key=lambda q:-np.hypot(*(q[1]-q[0])))
+    for a,b in cot:
+        l=np.hypot(*(b-a)); d=(b-a)/l
+        if l<19: continue
+        n=np.array([-d[1],d[0]])
+        for k in range(int((l-5)//2.5)): place(a+d*(3.75+k*2.5)+n*2.75,n,1)
+    a,b=cot[0]; d=(b-a)/np.hypot(*(b-a)); n=np.array([-d[1],d[0]]); m=(a+b)/2
+    if len(cot)>1:
+        a2,b2=cot[1]; d2=(b2-a2)/np.hypot(*(b2-a2)); d2=d2*np.sign(d2@d); d=(d+d2)/np.hypot(*(d+d2)); n2=np.array([-d[1],d[0]]); m=(a+b+a2+b2)/4; n=n2
+    for dbl in(1,0):
+        for k in range(-60,61):
+            for s_ in((1,-1) if dbl else (1,)): place(m+d*k*2.5+n*(s_*2.45 if dbl else 0),n*s_,0)
+    print('parking',a_['STRNAMEFRE'],len(pose_),'places')
 print('terrasses',len(TERR),'pots',len(POTS),'arbres',len(arbres),'lampadaires',len(lamp),'voitures',len(auto),'axes',len(axes))
 # ---------- le réseau ----------
 ST=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'donnees/stib.json'))); BLANC=(236,236,230,255)

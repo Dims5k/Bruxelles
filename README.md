@@ -58,3 +58,7 @@ Hors du centre : emprise des bâtiments, rues, eau, parcs et commerces viennent 
 ## Véhicules
 
 Voitures, bus et tram : modèles 3D de Michael van Bonn, [3dcity.live](https://3dcity.live), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modifiés : couleurs, plaques, roues séparées, versions allégées (`outils/vehicules.py`).
+- Gare Centrale (`gare.js`) : grande entrée en ellipse, hall visible de la rue (couche 75, éclairage intérieur), voyageurs scriptés (`voyager`), marquise en anneau, façades du carrefour de l'Europe.
+- Carte ouverte (`carte.js`) : plan vectoriel de toute la ville (message `plan` de l'atelier), toucher un lieu pour y aller.
+- Doublons d'OpenStreetMap (bloc + morceaux) : `sansDoublons()` dans `monde.js`.
+- `outils/verif.html#zoom,x,n,rayon` : plan détaillé d'un endroit avec les vraies tuiles.
