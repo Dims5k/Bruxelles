@@ -13,7 +13,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=34">
+<link rel="stylesheet" href="style.css?v=35">
 </head>
 <body>
 <canvas id="vue"></canvas><div id="voile"></div>
@@ -28,19 +28,20 @@
 </div>
 <div id="grandecarte" hidden><canvas id="gcplan"></canvas><button id="gcferme">Fermer</button><div id="gczoom"><button id="gcplus" aria-label="Zoomer">+</button><button id="gcmoins" aria-label="Dézoomer">−</button><button id="gcmoi">Moi</button></div><div id="gcinfo" hidden><p><b></b><span></span></p><button id="gcaller">Y aller</button></div></div>
 <div id="lieux" hidden><div><h2>Aller à…</h2><div id="liste"></div><button id="ferme">Fermer</button></div></div>
-<div id="accueil"><div><h1>Bruxelles<br>à moto</h1><p id="etat">Chargement de la ville…</p><div id="barre"><i></i></div><button id="go" disabled>Démarrer</button><p class="aide">À gauche : glisse le pouce pour tourner. À droite : gaz et frein. Ailleurs : glisse pour regarder autour de toi.</p><p class="src">Centre : UrbIS, Paradigm, Région de Bruxelles-Capitale (CC0). Autres quartiers et commerces : © les contributeurs d'OpenStreetMap, via OpenFreeMap et OpenMapTiles. Relief : Terrain Tiles (Mapzen, Copernicus EU-DEM). Lignes, rails et arrêts : données ouvertes STIB-MIVB. Façades de la Grand-Place : photos de iMahesh, EmDee, Nenea hartia et d'autres auteurs de Wikimedia Commons (CC BY-SA 4.0), redressées ; liste dans CREDITS.md. Les autres façades sont imaginées. Photos de matières : Poly Haven et ambientCG (CC0). Corps : MakeHuman (CC0). Véhicules : Michael van Bonn, 3dcity.live (CC BY 4.0), modifiés.</p></div></div>
+<div id="accueil"><span id="version"></span><div><h1>Bruxelles<br>à moto</h1><p id="etat">Chargement de la ville…</p><div id="barre"><i></i></div><button id="go" disabled>Démarrer</button><p class="aide">À gauche : glisse le pouce pour tourner. À droite : gaz et frein. Ailleurs : glisse pour regarder autour de toi.</p><p class="src">Centre : UrbIS, Paradigm, Région de Bruxelles-Capitale (CC0). Autres quartiers et commerces : © les contributeurs d'OpenStreetMap, via OpenFreeMap et OpenMapTiles. Relief : Terrain Tiles (Mapzen, Copernicus EU-DEM). Lignes, rails et arrêts : données ouvertes STIB-MIVB. Façades de la Grand-Place : photos de iMahesh, EmDee, Nenea hartia et d'autres auteurs de Wikimedia Commons (CC BY-SA 4.0), redressées ; liste dans CREDITS.md. Les autres façades sont imaginées. Photos de matières : Poly Haven et ambientCG (CC0). Corps : MakeHuman (CC0). Véhicules : Michael van Bonn, 3dcity.live (CC BY 4.0), modifiés.</p></div></div>
 <script>window.onerror = function (m, f, l) { var c = document.getElementById("etat"); if (c) c.textContent = "Problème : " + m + " (" + String(f).split("/").pop() + " " + l + ")"; };</script>
-<script src="terrain.js?v=34"></script>
-<script src="matieres.js?v=34"></script>
-<script src="sites.js?v=34"></script>
-<script src="moteur.js?v=34"></script>
-<script src="modeles.js?v=34"></script>
-<script src="monuments.js?v=34"></script><script src="monuments2.js?v=34"></script><script src="monuments3.js?v=34"></script><script src="fontaines.js?v=34"></script><script src="statues.js?v=34"></script><script src="gare.js?v=34"></script><script src="flagey.js?v=34"></script><script src="poelaert.js?v=34"></script>
-<script src="trafic.js?v=34"></script>
-<script src="chocs.js?v=34"></script>
-<script src="quartiers.js?v=34"></script>
-<script src="conduite.js?v=34"></script>
-<script src="jeu.js?v=34"></script>
-<script src="carte.js?v=34"></script>
+<script src="terrain.js?v=35"></script>
+<script src="matieres.js?v=35"></script>
+<script src="sites.js?v=35"></script>
+<script src="moteur.js?v=35"></script>
+<script src="modeles.js?v=35"></script>
+<script src="monuments.js?v=35"></script><script src="monuments2.js?v=35"></script><script src="monuments3.js?v=35"></script><script src="fontaines.js?v=35"></script><script src="statues.js?v=35"></script><script src="gare.js?v=35"></script><script src="flagey.js?v=35"></script><script src="poelaert.js?v=35"></script>
+<script src="trafic.js?v=35"></script>
+<script src="chocs.js?v=35"></script>
+<script src="quartiers.js?v=35"></script>
+<script src="conduite.js?v=35"></script>
+<script src="jeu.js?v=35"></script>
+<script>document.getElementById("version").textContent = "Version " + document.scripts[document.scripts.length - 2].src.split("v=")[1];</script>
+<script src="carte.js?v=35"></script>
 </body>
 </html>
