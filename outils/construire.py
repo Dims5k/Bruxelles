@@ -238,6 +238,29 @@ for a,r in surf:
                             a_,b_=u+n*.32,w+n*.32
                             if classe(*(mm+n*.4))==2: poser([((*u,zu+.012),(*w,zw+.012),(*b_,sol(*b_)+.012)),((*u,zu+.012),(*b_,sol(*b_)+.012),(*a_,sol(*a_)+.012))],(0,0,1),uvb,BORD,(96,96,98,255),1)
                         break
+# grilles du parc de Bruxelles : barreaudage sur muret de pierre, ouvert aux coins et au milieu des côtés
+GRILLES=[]
+for a_,r_ in blocs:
+    if a_['TYPE']!='GB' or abs(aire(r_[0]))<60000: continue
+    P=[p for k,p in enumerate(r_[0])]; n_=len(P); C_=[]
+    for k in range(n_):
+        u,v=P[k]-P[k-1],P[(k+1)%n_]-P[k]
+        if abs(u[0]*v[1]-u[1]*v[0])/max(1e-6,np.hypot(*u)*np.hypot(*v))>.25: C_.append(P[k])
+    s_=1 if aire(np.array(C_))>0 else -1; print('parc fermé',np.mean(r_[0],0).round(),len(C_),'angles')
+    for k in range(len(C_)):
+        a,b=C_[k-1],C_[k]; l=np.hypot(*(b-a))
+        if l<14: continue
+        d=(b-a)/l; n=np.array([-d[1],d[0]])*s_; por=[l/2] if l<260 else [l*.27,l*.73]
+        K=max(1,round((l-12)/2.5))
+        for i in range(K):
+            s0,s1=6+(l-12)*i/K,6+(l-12)*(i+1)/K; m=(s0+s1)/2
+            if any(abs(m-q)<5 for q in por): continue
+            A_,B_=a+d*s0+n*.55,a+d*s1+n*.55; GRILLES.append((A_,B_))
+            for w in(.16,-.16):
+                N=(n[0]*np.sign(w),n[1]*np.sign(w),0); V=[(*(A_+n*w),sol(*A_)-.1),(*(B_+n*w),sol(*B_)-.1),(*(B_+n*w),sol(*B_)+.55),(*(A_+n*w),sol(*A_)+.55)]; t2=[(V[0],V[1],V[2]),(V[0],V[2],V[3])]; poser(t2,N,lambda q:((q[0]+q[1])%64/2,q[2]%8),BORD,(206,202,192,255)); poser([t_[::-1] for t_ in t2],N,lambda q:((q[0]+q[1])%64/2,q[2]%8),BORD,(206,202,192,255))
+            V=[(*(A_-n*.2),sol(*A_)+.55),(*(B_-n*.2),sol(*B_)+.55),(*(B_+n*.2),sol(*B_)+.55),(*(A_+n*.2),sol(*A_)+.55)]; t2=[(V[0],V[1],V[2]),(V[0],V[2],V[3])]; poser(t2+[t_[::-1] for t_ in t2],(0,0,1),lambda q:(q[0]%64/2,q[1]%64/2),BORD,(216,212,202,255))
+            L_=s1-s0; V=[(*A_,sol(*A_)+.55),(*B_,sol(*B_)+.55),(*B_,sol(*B_)+2.3),(*A_,sol(*A_)+2.3)]; uv_=lambda q,A_=A_,d=d:(float((q[0]-A_[0])*d[0]+(q[1]-A_[1])*d[1])*1.15,0. if q[2]<sol(q[0],q[1])+1.2 else 1.); t2=[(V[0],V[1],V[2]),(V[0],V[2],V[3])]
+            poser(t2,(n[0],n[1],0),uv_,46,(44,58,50,255)); poser([t_[::-1] for t_ in t2],(-n[0],-n[1],0),uv_,46,(44,58,50,255))
 print('sol ok',sum(len(b.i)//3 for b in B.values()))
 # ---------- les bâtiments ----------
 cx=lambda r:np.mean(r[:,:2],0)
@@ -649,6 +672,10 @@ for (i,j),b in sorted(B.items()):
     I=np.array(b.i,'<u4'); data=struct.pack('<4sIII',b'BXL1',nv,len(I),0)+V.tobytes()+I.tobytes(); z=gzip.compress(data,9,mtime=0); tot+=len(z); open(f'{OUT}/v_{i}_{j}.bin','wb').write(z); y=v[:,1]/50; liste.append([i,j,round(float(y.min()),1),round(float(y.max()),1)])
 open(OUT+'/relief.bin','wb').write(gzip.compress((T*100).astype('<i2').tobytes(),9,mtime=0))
 code=np.zeros_like(cls); code[bat]=1; code[(cls==3)]=2; code[np.isin(cls,(2,))]=3; code[np.isin(cls,(4,6,8,1))]=4; code[cls==5]=5; code[cls==9]=1
+for A_,B_ in GRILLES:
+    for k in range(0,11):
+        q=A_+(B_-A_)*k/10; i,j=int(q[0]*2),int(q[1]*2)
+        if 0<=i<RX and 0<=j<RY and code[j,i]!=2: code[j,i]=1
 # bâtiments du centre qui débordent du cadre : l'atelier ne doit pas les reconstruire
 bm=Image.new('L',(LX+128,LY+128),0); bd=ImageDraw.Draw(bm)
 for rings,_,_ in BATI.values():

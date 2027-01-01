@@ -62,3 +62,5 @@ Voitures, bus et tram : modèles 3D de Michael van Bonn, [3dcity.live](https://3
 - Carte ouverte (`carte.js`) : plan vectoriel de toute la ville (message `plan` de l'atelier), toucher un lieu pour y aller.
 - Doublons d'OpenStreetMap (bloc + morceaux) : `sansDoublons()` dans `monde.js`.
 - `outils/verif.html#zoom,x,n,rayon` : plan détaillé d'un endroit avec les vraies tuiles.
+- Place Flagey (`flagey.js`) : auvent à 27 colonnes, bancs, jets, édicules ; `SITES.place` force un sol de place, `SITES.arbres` y plante des arbres.
+- Atelier : parkings (`allee`, emplacements le long des `parking_aisle`), clôtures (`cloture` : terrains de sport, plaines de jeux, cimetières, étangs, parcs de la liste `FERMES`), étangs animés (couche 73).
