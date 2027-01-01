@@ -39,6 +39,34 @@ T=adoucir(T,.07); g_=np.hypot(*np.gradient(T,PAS))*100; print('pente max %.1f %%
 def sol(x,y):
     u=min(max(x/PAS,0),NX-1.001); v=min(max(y/PAS,0),NY-1.001); i,j=int(u),int(v); u-=i;v-=j
     return (T[j,i]*(1-u)+T[j,i+1]*u)*(1-v)+(T[j+1,i]*(1-u)+T[j+1,i+1]*u)*v
+# ---------- Mont des Arts : le jardin est une dalle horizontale (même calcul que montArts dans terrain.js) ----------
+MA_S,MA_E,MA_W=[38.64, 39.32, 39.97, 40.61, 41.22, 41.79, 42.31, 42.77, 43.2, 43.63, 44.07, 44.55, 45.06, 45.59, 46.13, 46.68, 47.26],[48.53, 48.58, 48.53, 48.39, 48.21, 48.0, 47.8, 47.59, 47.36, 47.11, 46.8, 46.46],[40.39, 40.36, 40.27, 40.12, 39.93, 39.71, 39.51, 39.35, 39.28, 39.26, 39.26, 39.19]
+MA_O,MA_U,MA_V=np.array([1111.9,424.7]),np.array([.7312,-.6822]),np.array([.6822,.7312])
+def ma_uv(x,y): a,b=x-1111.9,y-424.7; return a*.7312-b*.6822,a*.6822+b*.7312
+def montarts(u,v):
+    if u<=-1 or u>=141 or v<=-38.5 or v>=62: return None
+    def lu(L,t): t=min(max(t,0),len(L)-1.001); i=int(t); return L[i]+(L[i+1]-L[i])*(t-i)
+    S=lu(MA_S,(u+10)/10); a=abs(v); bo=lambda t:min(max(t,0),1)
+    if 7<a<13 and 116.5<u<130.5: return 41.7+(u-116.5)*.35
+    if u>121: t=46.6+(lu(MA_E,(v+40)/10)-46.6)*bo((u-130.5)/10.5); return t+(S-t)*bo((v-40)/11.5)
+    if v>51.5: return S
+    if v<-31.2 and 22<u<44: return 41.7+(u-22)*.264
+    g=41.7
+    if u<14: w=lu(MA_W,(v+40)/10); g=w+(g-w)*(u+1)/15
+    if u<=48 and v>42: g+=(S-g)*(v-42)/9.5
+    return g
+for j in range(290//PAS,500//PAS+1):
+    for i in range(1060//PAS,1270//PAS+1):
+        h=montarts(*ma_uv(i*PAS,j*PAS))
+        if h is not None: T[j,i]=h
+sol0=sol
+def sol(x,y):
+    if 1060<x<1270 and 290<y<500:
+        h=montarts(*ma_uv(x,y))
+        if h is not None: return h
+    return sol0(x,y)
+# façades refaites à la main : galerie à arcades de la rue Mont des Arts
+def refaite(m): u,v=ma_uv(m[0],m[1]); return -3.4<u<134.3 and 72.2<v<75.4
 print('relief',T.min(),T.max(),len(P))
 # ---------- outils ----------
 def aire(r): x,y=r[:,0],r[:,1]; return .5*float(np.dot(x,np.roll(y,-1))-np.dot(y,np.roll(x,-1)))
@@ -169,7 +197,9 @@ for s,L in faces.items():
             if x1<=x0 or y1<=y0: continue
             mk=Image.new('1',(x1-x0,y1-y0)); ImageDraw.Draw(mk).polygon([(float(q[0])*2-x0,float(q[1])*2-y0) for q in r],1); mk=np.array(mk); yy,xx=np.mgrid[y0:y1,x0:x1]
             z=r[0][2]-(N[0]*((xx+.5)/2-r[0][0])+N[1]*((yy+.5)/2-r[0][1]))/N[2]; z=np.clip(z,r[:,2].min(),r[:,2].max()); w=H[y0:y1,x0:x1]; w[mk]=np.maximum(w[mk],z[mk])
-bat=np.array(bat)>0; ras=np.array(ras); cls=ras.copy(); cls[bat]=7
+bat=np.array(bat)>0; ras=np.array(ras)
+yy_,xx_=np.mgrid[580:1000,2120:2540]; JU,JV=ma_uv(xx_/2+.25,yy_/2+.25); JAR=(JU>-1)&(JU<141)&(JV>-38.5)&(JV<62); ras[580:1000,2120:2540][JAR]=6
+cls=ras.copy(); cls[bat]=7
 def classe(x,y):
     i,j=int(x*2),int(y*2); return int(cls[j,i]) if 0<=i<RX and 0<=j<RY else 0
 def haut(x,y):
@@ -186,6 +216,15 @@ def hors_hall(e):
         if len(e)<3: break
         R.append(coupe(e,lambda q:-g(q),0)); e=coupe(e,g,0)
     return [k for k in R if len(k)>2]
+def hors_jardin(e):
+    c=ma_uv(*np.mean(np.array([q[:2] for q in e],float),0)); e=[np.array(q,float) for q in e]
+    if not(-30<c[0]<170 and -70<c[1]<95): return [e]
+    w=lambda q:ma_uv(q[0],q[1]); f=[lambda q:141-w(q)[0],lambda q:w(q)[0]+1,lambda q:w(q)[1]+38.5,lambda q:62-w(q)[1]]; R=[]
+    for g in f:
+        if len(e)<3: break
+        R.append(coupe(e,lambda q:-g(q),0)); e=coupe(e,g,0)
+    return [k for k in R if len(k)>2]
+def hors(e): return [k for q in hors_hall(e) for k in hors_jardin(q)]
 def drape(rings,couche,dz,teinte,ech=4):
     if len(rings[0])<3: return
     p=[np.array(q) for q in fusion(rings)]
@@ -199,7 +238,7 @@ def drape(rings,couche,dz,teinte,ech=4):
         for j in range(a[1],b[1]+1):
             e=coupe(coupe(c,lambda w:w[1]-j*M,0),lambda w:(j+1)*M-w[1],0)
             if len(e)<3: continue
-            for e in hors_hall(e):
+            for e in hors(e):
                 e=net(np.array(e))
                 if len(e)<3 or abs(aire(e))<.01: continue
                 pt,tri=tailler([tuple(w) for w in (e if aire(e)>0 else e[::-1])]); v=[(w[0],w[1],sol(*w)+dz) for w in pt]; ox,oy=CH*min(max(i*M//CH,0),15),CH*min(max(j*M//CH,0),7)
@@ -208,7 +247,7 @@ G=(255,255,255,255)
 for i in range(0,LX//16):
     for j in range(0,LY//16+1):
         jh=min(j*16+16,LY); q=[(i*16,j*16),(i*16+16,j*16),(i*16+16,jh),(i*16,jh)]; G0=lambda w:(w[0]%CH/4,w[1]%CH/4)
-        for e in hors_hall(q):
+        for e in hors(q):
             v=[(x,y,sol(x,y)-.35) for x,y in e]; poser([(v[0],v[k],v[k+1]) for k in range(1,len(v)-1)],(0,0,1),G0,ASPH,G)
 for a,r in blocs: drape(r,{'CB':COUR,'GB':HERBE,'RB':GRAVIER}[a['TYPE']],0,G)
 for a,r in surf:
@@ -265,13 +304,13 @@ print('sol ok',sum(len(b.i)//3 for b in B.values()))
 # ---------- les bâtiments ----------
 cx=lambda r:np.mean(r[:,:2],0)
 rues=[ (a['STRNAMEFRE'],np.mean(r[0],0)) for a,r in surf if a['TYPE']=='S']
-SPE=[((905,655),'guilde',22),((818,692),'gothique',40),((1385,830),'gothique',45),((707,838),'pierre',35),((1580,150),'pierre',90),((1700,770),'pierre',70),((840,97),'annees60',30)]
+SPE=[((905,655),'guilde',22),((818,692),'gothique',40),((1385,830),'gothique',45),((707,838),'pierre',35),((1580,150),'pierre',90),((1700,770),'pierre',70),((840,97),'annees60',30),((1162,287),'pierre',6)]
 ORI=[0,0,0]; st2=[0,0]; PB=np.full((RY,RX),1e3,np.float32); COUV=np.zeros((RY,RX),np.uint64); RUE=[]; TOITS=[]; FAC=[]; rng=random.Random(5)
 st=[0,0,0]; nbs=0; BATI={}; TERR=[]; POTS=[]
 for s,L in faces.items():
     gs=[p[0] for t,p in L if t=='GROUNDSURFACE'] or [L[0][1][0]]; fp=max(gs,key=lambda r:abs(aire(r[:,:2]))); c=cx(fp); ar=sum(abs(aire(g[:,:2])) for g in gs)
     if not(-20<c[0]<LX+20 and -20<c[1]<LY+20): continue
-    if str(s)[-6:] in('573638','617669','661533','754133','735553','518798','586297','588438','738269','576122','623930','755731','581401'): print('laissé au modèle fait main',s,c); continue
+    if str(s)[-6:] in('573638','617669','661533','754133','735553','518798','586297','588438','738269','576122','623930','755731','581401','753785','542509','755834','755726','586925','753937'): print('laissé au modèle fait main',s,c); continue
     if ar>500 and np.hypot(c[0]-1387,c[1]-826)<45: print('cathédrale laissée au modèle fait main',c,ar); continue
     rnd=random.Random(int(abs(c[0]*31+c[1]*17)*10)); zg=sol(*c); z1=max(p[0][:,2].max() for t,p in L); zb=min(g[:,2].min() for g in gs); h=z1-zg; toits=[p[0] for t,p in L if t=='ROOFSURFACE']
     plat=sum(abs(aire(r[:,:2])) for r in toits if np.ptp(r[:,2])<.25)/max(1,sum(abs(aire(r[:,:2])) for r in toits)); dgp=np.hypot(*(c-GP)); style=None
@@ -316,6 +355,7 @@ for s,L in faces.items():
         d=np.array([-N[1],N[0]])/nh; o0=r[0][:2]; U=(r[:,:2]-o0)@d; u0,u1=U.min(),U.max(); lar=u1-u0
         if lar<.05: continue
         milieu=o0+d*(u0+u1)/2; n2=N[:2]/nh; ztop=r[:,2].max(); st[0]+=1
+        if refaite(milieu): continue
         ech=[o0+d*(u0+lar*k) for k in((.5,) if lar<1.5 else (.12,.5,.88))]; hv=[max(haut(*(q+n2*.75)),haut(*(q+n2*1.1))) for q in ech]
         if min(hv)>ztop-.35: st[1]+=1; continue
         voisin=min(hv); base=sol(*milieu); rue=max(1 if classe(*(milieu+n2*k)) in(2,3,4,6) else 0 for k in(1.,2.2)) and voisin<-500
@@ -420,7 +460,7 @@ for s,(rings,si,te) in BATI.items():
                     x,y=int(m[0]*2),int(m[1]*2)
                     if not(1<x<RX-2 and 1<y<RY-2): continue
                     bas=float(PB[y,x]); g=sol(*m); top=min(bas+.05,haut(*(m-n*.7))); met+=1
-                    if bas<g+.35 or top<g+.4 or seuil(m): continue
+                    if bas<g+.35 or top<g+.4 or seuil(m) or refaite(m): continue
                     trous+=1; V=[(*a,sol(*a)-.3),(*b,sol(*b)-.3),(*b,top),(*a,top)]; t2=[(V[0],V[1],V[2]),(V[0],V[2],V[3])]
                     o1=lambda w,a=a,d=d,g=g:(float(np.dot(np.array(w[:2])-a,d))/4,(w[2]-g)/4); poser(t2,(n[0],n[1],0),o1,si*2+1,te)
 print('bords contrôlés',met,'trous bouchés',trous);print('batiments',nbs,'murs',st[0],'mitoyens retirés',st[1],'sur rue',st[2])
@@ -439,7 +479,7 @@ for r,N,si,te,style,pl in TOITS:
                 ho=max(haut(*(m[:2]+n*.55)),haut(*(m[:2]+n*1.0))); hi=max(haut(*(m[:2]-n*.55)),haut(*(m[:2]-n*1.0)))
                 if hi<-500: continue
                 g=sol(m[0],m[1]); ba=g if ho<-500 else ho
-                if m[2]-ba<1.6: continue
+                if m[2]-ba<1.6 or refaite(m): continue
                 lo,h2=max(0,math.ceil(ba-g+.55)),min(62,math.floor(min(m[2],hi+.6)-g-.55)); ctl+=1
                 if seuil(m): lo=max(lo,6)
                 if h2<=lo: continue
@@ -494,6 +534,7 @@ for x in np.arange(4,LX,7.5):
         a,b=x+random.uniform(-1.4,1.4),y+random.uniform(-1.4,1.4); i,j=int(a*2),int(b*2)
         if i>=RX or j>=RY or i<0 or j<0: continue
         if (dur[j,i]>1.3 and libre[j,i]>4 and random.random()<.8) or (med[j,i]>1.2 and random.random()<.6 and libre[j,i]>4): arbres.append([round(a,1),round(b,1),round(random.uniform(.75,1.3),2)])
+arbres=[a for a in arbres if montarts(*ma_uv(a[0],a[1])) is None]+[[*(round(float(k),1) for k in MA_O+MA_U*u+MA_V*v),e] for u,v,e in((34,46.5,1.05),(52,45,1.25),(67,46.5,.95),(81,45.5,1.1))]
 nA,_,oA=dbf(R+'/StreetAxes.dbf'); axes=[]
 for a,(i,t,b) in zip(oA,shp(R+'/StreetAxes.shp')):
     if a['LVL']!='0' or a['TYPE'] not in('S','I','P','IC','C'): continue
@@ -682,6 +723,9 @@ for rings,_,_ in BATI.values():
     for r in rings: bd.polygon([(float(q[0])+64,float(q[1])+64) for q in r],1)
 bm=np.array(bm); bm[64:64+LY,64:64+LX]=0; open(OUT+'/bord.bin','wb').write(gzip.compress(bm.astype('u1').tobytes(),9,mtime=0)); print('bord',int(bm.sum()),'m2')
 open(OUT+'/sol.bin','wb').write(gzip.compress(code.astype('u1').tobytes(),9,mtime=0))
+w_=cls[580:1000,2120:2540]
+for a_,b_ in((24.6,37.2),(39,51.8),(53.6,66.5),(68.4,81.2),(83.2,96.2)): w_[(JU>a_)&(JU<b_)&(abs(JV)<6.4)]=5
+w_[(JU>24.5)&(JU<96.4)&(abs(JV)>9)&(abs(JV)<14)]=5; w_[(JU>24)&(JU<86)&(JV>37)&(JV<50)&(w_!=7)]=5
 pal={0:(40,44,58),1:(74,80,98),2:(214,218,226),3:(214,218,226),4:(236,214,160),5:(96,150,92),6:(190,196,170),7:(120,128,150),8:(110,150,100),9:(84,70,74)}
 im=np.zeros((RY,RX,3),'u1')
 for k,c in pal.items(): im[cls==k]=c
