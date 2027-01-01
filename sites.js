@@ -32,7 +32,14 @@ const SITES = [
     { m: "egmont", nom: "Petit Sablon, Egmont et Hornes", x: 1154, n: -113, vers: [-.685, .728], y: "max", pts: [[-8, 0], [8, 0], [0, 8], [0, -8]], sans: [], murs: [[0, 0, 9.1], [1.6, 54.2, 11.0, 53.3, 0.4], [11.0, 53.3, 16.7, -22.1, 0.4], [16.7, -22.1, 3.1, -21.9, 0.4], [-19.2, -21.5, -5.6, -21.7, 0.4], [-19.2, -21.5, -13.7, 55.8, 0.4], [-13.7, 55.8, -4.3, 54.8, 0.4]], petit: 1 },
     { m: "anspach", nom: "Fontaine Anspach", x: 459.5, n: 1465, vers: [.396, -.918], y: "max", pts: [[-5, 0], [5, 0], [0, 5], [0, -5]], sans: [], murs: [[0, 0, 5.9]], petit: 1 },
     { m: "bassinrond", nom: "Parc de Bruxelles, grand bassin", x: 1680, n: 584, vers: [.313, .95], y: "max", pts: [[-18, 0], [18, 0], [0, 18], [0, -18]], sans: [], murs: [[0, 0, 19]], petit: 1 },
-    { m: "bassinoctogone", nom: "Parc de Bruxelles, bassin octogonal", x: 1605.7, n: 359, vers: [.313, .95], y: "max", pts: [[-12, 0], [12, 0], [0, 12], [0, -12]], sans: [], murs: [[0, 0, 12.6]], petit: 1 }
+    { m: "bassinoctogone", nom: "Parc de Bruxelles, bassin octogonal", x: 1605.7, n: 359, vers: [.313, .95], y: "max", pts: [[-12, 0], [12, 0], [0, 12], [0, -12]], sans: [], murs: [[0, 0, 12.6]], petit: 1 },
+    { m: "godefroid", nom: "Godefroid de Bouillon", x: 1347, n: 209, vers: [-.72, .69], y: "max", pts: [[-1, 2], [1, 2], [0, -2]], sans: [], murs: [[-2.5, -3.7, 2.5, 3.7]], petit: 1 },
+    { m: "leopold", nom: "Léopold II, place du Trône", x: 1697, n: 17, vers: [.57, -.82], y: "max", pts: [[-1, 2], [1, 2], [0, -2]], sans: [], murs: [[-2.5, -3.8, 2.5, 3.8]], petit: 1 },
+    { m: "lorraine", nom: "Charles de Lorraine", x: 1212, n: 258, vers: [.6, -.8], y: "max", pts: [[0, 1], [0, -1]], sans: [], murs: [[-1.7, -1.7, 1.7, 1.7]], petit: 1 },
+    { m: "belliard", nom: "Général Belliard", x: 1433.9, n: 415.3, vers: [.95, -.31], y: "max", pts: [[0, 1], [0, -1]], sans: [], murs: [[-1.8, -1.8, 1.8, 1.8]], petit: 1 },
+    { m: "serclaes", nom: "Everard t'Serclaes", x: 843.6, n: 657.3, vers: [-.572, .82], y: "max", pts: [[-1, .8], [1, .8]], sans: [], murs: [[-1.9, -.4, 1.9, .9]], masques: [[-4, -3, 4, 2]], petit: 1 },
+    { m: "quichotte", nom: "Don Quichotte et Sancho", x: 1109.3, n: 696.8, vers: [-.997, .07], y: "max", pts: [[0, 2], [0, -2]], sans: [], murs: [[-2.7, -3, 2.7, 3]], petit: 1 },
+    { m: "cracheur", nom: "Fontaine du Cracheur", x: 753.1, n: 701.8, vers: [.99, -.16], y: "max", pts: [[-1, 1], [1, 1]], sans: [], murs: [[-2.1, -1, 2.1, 1.3]], masques: [[-2.6, -2.5, 2.6, 2]], petit: 1 }
 ];
 for (const s of SITES) { const l = Math.hypot(...s.vers); s.fx = s.vers[0] / l; s.fn = s.vers[1] / l; s.h = Math.atan2(s.fx, -s.fn); }
 /* local → carte : +z = façade, +x = droite du modèle */

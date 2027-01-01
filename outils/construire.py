@@ -230,7 +230,7 @@ st=[0,0,0]; nbs=0; BATI={}; TERR=[]; POTS=[]
 for s,L in faces.items():
     gs=[p[0] for t,p in L if t=='GROUNDSURFACE'] or [L[0][1][0]]; fp=max(gs,key=lambda r:abs(aire(r[:,:2]))); c=cx(fp); ar=sum(abs(aire(g[:,:2])) for g in gs)
     if not(-20<c[0]<LX+20 and -20<c[1]<LY+20): continue
-    if str(s)[-6:] in('573638','617669','661533','754133','735553','518798','586297','588438','738269','576122'): print('laissé au modèle fait main',s,c); continue
+    if str(s)[-6:] in('573638','617669','661533','754133','735553','518798','586297','588438','738269','576122','623930','755731','581401'): print('laissé au modèle fait main',s,c); continue
     if ar>500 and np.hypot(c[0]-1387,c[1]-826)<45: print('cathédrale laissée au modèle fait main',c,ar); continue
     rnd=random.Random(int(abs(c[0]*31+c[1]*17)*10)); zg=sol(*c); z1=max(p[0][:,2].max() for t,p in L); zb=min(g[:,2].min() for g in gs); h=z1-zg; toits=[p[0] for t,p in L if t=='ROOFSURFACE']
     plat=sum(abs(aire(r[:,:2])) for r in toits if np.ptp(r[:,2])<.25)/max(1,sum(abs(aire(r[:,:2])) for r in toits)); dgp=np.hypot(*(c-GP)); style=None
