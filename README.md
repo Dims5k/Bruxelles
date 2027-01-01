@@ -64,3 +64,5 @@ Voitures, bus et tram : modèles 3D de Michael van Bonn, [3dcity.live](https://3
 - `outils/verif.html#zoom,x,n,rayon` : plan détaillé d'un endroit avec les vraies tuiles.
 - Place Flagey (`flagey.js`) : auvent à 27 colonnes, bancs, jets, édicules ; `SITES.place` force un sol de place, `SITES.arbres` y plante des arbres.
 - Atelier : parkings (`allee`, emplacements le long des `parking_aisle`), clôtures (`cloture` : terrains de sport, plaines de jeux, cimetières, étangs, parcs de la liste `FERMES`), étangs animés (couche 73).
+- Place Poelaert (`terrain.js` : `poelaert()`, `MURS_PO`, `falaise()` ; `poelaert.js`) : plateau à 63 m, rue des Minimes à 45 m, murs, double rampe, ascenseurs. `SITES.routes` ajoute une rue à la main.
+- `outils/verif.html#haut,x,n,pas,nombre` : altitudes sur une grille.
