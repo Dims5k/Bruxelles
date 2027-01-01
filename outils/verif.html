@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="fr"><meta charset="utf-8"><title>Contrôle de l'atelier</title><body style="margin:0;background:#222;color:#fff;font:14px system-ui"><pre id="t">…</pre><canvas id="c" width="1152" height="640"></canvas>
-<script src="../terrain.js?v=32"></script><script>
+<script src="../terrain.js?v=33"></script><script>
 /* contrôle sans 3D : construit des carrés avec les vraies tuiles et dessine leur plan ; #lat,lon */
 const T = document.getElementById("t"), dit = s => T.textContent += s + "\n", lire = async u => new Response((await fetch(u)).body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
 (async () => { let n_; const [r, b, n] = await Promise.all(["relief", "bord", "reseau"].map(f => lire("../data/" + f + ".bin"))); n_ = n; Relief.c = Float32Array.from(new Int16Array(r), v => v / 100); const j = await (await fetch("https://tiles.openfreemap.org/planet")).json(), w = new Worker("../monde.js?" + Date.now()), A = new Map(); let id = 0; w.onerror = e => dit("ERREUR " + e.message + " " + e.lineno);
