@@ -24,13 +24,20 @@ const SITES = [
     { m: "chapelle", nom: "Notre-Dame de la Chapelle", x: 764.2, n: 129.2, vers: [-.894, -.447], y: "max", pts: [[-15, 39], [15, 39], [16, 0], [-16, 0], [0, -28]], sans: [], murs: [[-18, -13.5, 18, 42], [-8, -31, 15, -13]] },
     { m: "gare", nom: "Gare Centrale, façade", x: 1176, n: 553, vers: [-.72, .69], y: "moy", pts: [[-30, 20], [30, 5], [0, -10]], sans: [], murs: [], masques: [[-60, -22, 60, 42]] },
     { m: "catherine", nom: "Église Sainte-Catherine", x: 581, n: 1158, vers: [-.925, -.385], y: "max", pts: [[-12, 38], [12, 38], [13, -30], [-13, -30]], sans: [[581, 1158, 5]], murs: [[-15, -32, 15, 41], [0, -32, 13]] },
-    { m: "beguinage", nom: "Église du Béguinage", x: 715, n: 1370, vers: [-.83, -.55], y: "max", pts: [[-14, 30], [14, 30], [20, -4], [-19, -4], [0, -28]], sans: [[715, 1370, 5]], murs: [[-15.5, -28, 15.5, 30.6], [-20.2, -11.2, 21.2, 3.2]] },
+    { m: "beguinage", nom: "Église du Béguinage", x: 715, n: 1370, vers: [-.83, -.55], y: "max", pts: [[-14, 30], [14, 30], [20, -4], [-19, -4], [0, -28]], sans: [[715, 1370, 5]], murs: [[-15.5, -17.8, 15.5, 30.6], [-20.2, -11.2, 21.2, 3.2], [-14.2, -28.2, 5.5, -17]] },
     { m: "flagey", nom: "Flagey (le paquebot)", x: 2325, n: -1488, vers: [0, 1], y: "moy", pts: [[55, 0], [26, -50], [-24, -30], [-62, 4], [-14, 46], [36, 16]], sans: [[2307, -1499, 3], [2351, -1476, 3]], murs: [[0, 0, 1]], poly: [[38, 16], [43, 14.4], [47, 12], [52, 8.4], [56, 4], [57.6, 1.2], [58, -1], [57.6, -3.4], [48, -20], [30, -50], [28.8, -52], [27, -53], [24.6, -53], [22, -52], [-24, -29.5], [-67, 0], [-60, 11], [-51, 5], [-29, 39], [-16, 45], [-13, 50], [0, 42], [9, 36]] },
-    { m: "midi", nom: "Tour du Midi", x: -226, n: -274, vers: [.62, .785], y: "moy", pts: [[-19, 19], [19, 19], [19, -19], [-19, -19]], sans: [[-226, -274, 5]], murs: [[-19.6, -19.6, 19.6, 19.6]] }
+    { m: "midi", nom: "Tour du Midi", x: -226, n: -274, vers: [.62, .785], y: "moy", pts: [[-19, 19], [19, 19], [19, -19], [-19, -19]], sans: [[-226, -274, 5]], murs: [[-19.6, -19.6, 19.6, 19.6]] },
+    { m: "manneken", nom: "Manneken-Pis", x: 677.2, n: 509.3, vers: [-1, 0], y: "moy", pts: [[-2, 1], [2, 1]], sans: [], murs: [[-2.8, -.6, 2.8, 2.1]], masques: [[-5.5, -5, 5.5, 3]], petit: 1 },
+    { m: "minerve", nom: "Fontaine de Minerve", x: 997, n: 91, vers: [-.62, .78], y: "min", pts: [[-2, 0], [2, 0], [0, 2], [0, -2]], sans: [], murs: [[0, 0, 2.6]], petit: 1 },
+    { m: "egmont", nom: "Petit Sablon, Egmont et Hornes", x: 1154, n: -113, vers: [-.685, .728], y: "max", pts: [[-8, 0], [8, 0], [0, 8], [0, -8]], sans: [], murs: [[0, 0, 9.1], [1.6, 54.2, 11.0, 53.3, 0.4], [11.0, 53.3, 16.7, -22.1, 0.4], [16.7, -22.1, 3.1, -21.9, 0.4], [-19.2, -21.5, -5.6, -21.7, 0.4], [-19.2, -21.5, -13.7, 55.8, 0.4], [-13.7, 55.8, -4.3, 54.8, 0.4]], petit: 1 },
+    { m: "anspach", nom: "Fontaine Anspach", x: 459.5, n: 1465, vers: [.396, -.918], y: "max", pts: [[-5, 0], [5, 0], [0, 5], [0, -5]], sans: [], murs: [[0, 0, 5.9]], petit: 1 },
+    { m: "bassinrond", nom: "Parc de Bruxelles, grand bassin", x: 1680, n: 584, vers: [.313, .95], y: "max", pts: [[-18, 0], [18, 0], [0, 18], [0, -18]], sans: [], murs: [[0, 0, 19]], petit: 1 },
+    { m: "bassinoctogone", nom: "Parc de Bruxelles, bassin octogonal", x: 1605.7, n: 359, vers: [.313, .95], y: "max", pts: [[-12, 0], [12, 0], [0, 12], [0, -12]], sans: [], murs: [[0, 0, 12.6]], petit: 1 }
 ];
 for (const s of SITES) { const l = Math.hypot(...s.vers); s.fx = s.vers[0] / l; s.fn = s.vers[1] / l; s.h = Math.atan2(s.fx, -s.fn); }
 /* local → carte : +z = façade, +x = droite du modèle */
 const enCarte = (s, x, z) => [s.x + x * -s.fn + z * s.fx, s.n + x * s.fx + z * s.fn];
 const enLocal = (s, x, n) => { const u = x - s.x, v = n - s.n; return [-u * s.fn + v * s.fx, u * s.fx + v * s.fn]; };
 const dansPoly = (P, a, b) => { let d = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (P[i][1] > b !== P[j][1] > b && a < (P[j][0] - P[i][0]) * (b - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) d = !d; return d; };
-const dansSite = (s, x, n) => { const [a, b] = enLocal(s, x, n); return s.poly && dansPoly(s.poly, a, b) || s.murs.some(m => m.length === 3 ? Math.hypot(a - m[0], b - m[1]) < m[2] : a > m[0] && a < m[2] && b > m[1] && b < m[3]); };
+const trait = (m, a, b) => { const x = m[2] - m[0], z = m[3] - m[1], u = Math.max(0, Math.min(1, ((a - m[0]) * x + (b - m[1]) * z) / (x * x + z * z))); return Math.hypot(a - m[0] - x * u, b - m[1] - z * u); };
+const dansSite = (s, x, n) => { const [a, b] = enLocal(s, x, n); return s.poly && dansPoly(s.poly, a, b) || s.murs.some(m => m.length === 5 ? trait(m, a, b) < m[4] : m.length === 3 ? Math.hypot(a - m[0], b - m[1]) < m[2] : a > m[0] && a < m[2] && b > m[1] && b < m[3]); };

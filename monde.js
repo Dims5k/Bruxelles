@@ -1,5 +1,5 @@
 /* L'atelier : construit la ville hors du centre, carré par carré de 128 m, à partir des tuiles OpenStreetMap (OpenFreeMap). Tourne à côté du jeu, sans le ralentir. */
-"use strict"; importScripts("terrain.js?v=16", "sites.js?v=23");
+"use strict"; importScripts("terrain.js?v=16", "sites.js?v=24");
 const CH = 128, LXC = 2000, LNC = 1000, tuiles = new Map(); let BORD = null, RES = null, MODELE = "", arretsG = new Map(), railsG = new Map();
 const h1 = (a, b = 0, c = 0) => { let h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263) ^ Math.imul(c | 0, 2147483629); h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
 const hz = (P, s) => h1(Math.round(P[0] * 7), Math.round(P[1] * 7), s), dansCoeur = (x, n) => x >= 0 && n >= 0 && x < LXC && n < LNC, bord = (x, n) => { const i = Math.floor(x + 64), j = Math.floor(n + 64); return BORD && i >= 0 && j >= 0 && i < LXC + 128 && j < LNC + 128 ? BORD[j * (LXC + 128) + i] : 0; };
